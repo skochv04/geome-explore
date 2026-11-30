@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
+import 'app_field_label.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -11,6 +12,7 @@ class AppTextField extends StatefulWidget {
     this.hint,
     this.validator,
     this.isPassword = false,
+    this.enabled = true,
     this.keyboardType,
     this.autofillHints,
     this.textInputAction,
@@ -23,6 +25,7 @@ class AppTextField extends StatefulWidget {
   final String? hint;
   final String? Function(String?)? validator;
   final bool isPassword;
+  final bool enabled;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
@@ -44,22 +47,19 @@ class _AppTextFieldState extends State<AppTextField> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.label != null) ...[
-            Text(
-              widget.label!,
-              style: AppTextStyles.label.copyWith(color: AppColors.dark),
-            ),
-            const SizedBox(height: 6),
-          ],
+          if (widget.label != null) AppFieldLabel(widget.label!),
           TextFormField(
             controller: widget.controller,
             validator: widget.validator,
+            enabled: widget.enabled,
             obscureText: _obscured,
             keyboardType: widget.keyboardType,
             autofillHints: widget.autofillHints,
             textInputAction: widget.textInputAction,
             onFieldSubmitted: widget.onSubmitted,
-            style: AppTextStyles.body.copyWith(color: AppColors.dark),
+            style: AppTextStyles.body.copyWith(
+              color: widget.enabled ? AppColors.dark : AppColors.gray,
+            ),
             decoration: InputDecoration(
               hintText: widget.hint,
               suffixIconConstraints:

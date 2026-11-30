@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_text_field.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/screens/welcome_screen.dart';
-import '../../auth/validators.dart';
 import '../data/profile.dart';
 import '../data/profile_repository.dart';
+import '../widgets/profile_settings_form.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -41,23 +40,6 @@ class _UserViewState extends State<_UserView> {
     setState(() {
       _profileFuture = _loadProfile();
     });
-  }
-
-  Future<void> _editUsername(String current) async {
-    final newUsername = await showDialog<String>(
-      context: context,
-      builder: (_) => _EditUsernameDialog(initial: current),
-    );
-    if (newUsername == null || newUsername == current) return;
-
-    try {
-      await ProfileRepository.instance.updateUsername(newUsername);
-      _reload();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessage(e))));
-    }
   }
 
   Future<void> _logOut() async {
@@ -109,103 +91,14 @@ class _UserViewState extends State<_UserView> {
             );
           }
 
-          final profile = snapshot.data!;
-          final initial = profile.username.isNotEmpty
-              ? profile.username[0].toUpperCase()
-              : '?';
-
-          return ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Center(
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundImage: profile.avatarUrl != null
-                      ? NetworkImage(profile.avatarUrl!)
-                      : null,
-                  child: profile.avatarUrl == null
-                      ? Text(initial, style: const TextStyle(fontSize: 32))
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                title: const Text('Username'),
-                subtitle: Text(profile.username),
-                trailing: IconButton(
-                  icon: const Icon(Icons.edit),
-                  tooltip: 'Edit username',
-                  onPressed: () => _editUsername(profile.username),
-                ),
-              ),
-              ListTile(title: const Text('Email'), subtitle: Text(email)),
-              ListTile(
-                title: const Text('Member since'),
-                subtitle: Text(
-                  profile.createdAt.toLocal().toString().split(' ').first,
-                ),
-              ),
-              const Divider(),
-              // TODO (tydzień 6): lista "My posts".
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Log out',
-                icon: Icons.logout,
-                variant: AppButtonVariant.secondary,
-                onPressed: _logOut,
-              ),
-            ],
+          return ProfileSettingsForm(
+            key: ValueKey(snapshot.data!.id),
+            profile: snapshot.data!,
+            email: email,
+            onLogOut: _logOut,
           );
         },
       ),
-    );
-  }
-}
-
-class _EditUsernameDialog extends StatefulWidget {
-  const _EditUsernameDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_EditUsernameDialog> createState() => _EditUsernameDialogState();
-}
-
-class _EditUsernameDialogState extends State<_EditUsernameDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final _controller = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    Navigator.of(context).pop(_controller.text.trim());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Edit username'),
-      content: Form(
-        key: _formKey,
-        child: AppTextField(
-          controller: _controller,
-          label: 'Username',
-          validator: Validators.username,
-          onSubmitted: (_) => _save(),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        TextButton(onPressed: _save, child: const Text('Save')),
-      ],
     );
   }
 }

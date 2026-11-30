@@ -42,6 +42,7 @@ abstract final class AppTheme {
         hintStyle: AppTextStyles.body.copyWith(color: AppColors.gray),
         border: border(AppColors.lightGray),
         enabledBorder: border(AppColors.lightGray),
+        disabledBorder: border(AppColors.lightGray),
         focusedBorder: border(AppColors.primary, 1.2),
         errorBorder: border(colorScheme.error),
         focusedErrorBorder: border(colorScheme.error, 1.2),

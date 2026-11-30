@@ -30,6 +30,10 @@ class AuthRepository {
     await _auth.signInWithPassword(email: email.trim(), password: password);
   }
 
+  Future<void> updatePassword(String password) async {
+    await _auth.updateUser(UserAttributes(password: password));
+  }
+
   Future<void> signOut() => _auth.signOut();
 }
 
