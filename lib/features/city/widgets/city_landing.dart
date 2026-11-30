@@ -69,7 +69,7 @@ class _CityLandingState extends State<CityLanding> {
         _heading('Search'),
         AppTextField(
           controller: _search,
-          label: 'Search posts and places',
+          hint: 'Search posts and places',
           textInputAction: TextInputAction.search,
           onSubmitted: (value) =>
               widget.onExplore(ExploreFilter(query: value.trim())),

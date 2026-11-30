@@ -4,6 +4,8 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../data/auth_repository.dart';
 import '../validators.dart';
+import '../widgets/auth_form_layout.dart';
+import '../widgets/auth_switch_link.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -18,7 +20,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
   bool _isLoading = false;
 
   @override
@@ -26,7 +27,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _confirmController.dispose();
     super.dispose();
   }
 
@@ -67,59 +67,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sign up')),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              AppTextField(
-                controller: _usernameController,
-                label: 'Username',
-                textInputAction: TextInputAction.next,
-                validator: Validators.username,
-              ),
-              AppTextField(
-                controller: _emailController,
-                label: 'Email',
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.next,
-                validator: Validators.email,
-              ),
-              AppTextField(
-                controller: _passwordController,
-                label: 'Password',
-                isPassword: true,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.next,
-                validator: Validators.password,
-              ),
-              AppTextField(
-                controller: _confirmController,
-                label: 'Confirm password',
-                isPassword: true,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _signUp(),
-                validator: (v) => v != _passwordController.text
-                    ? 'Passwords do not match'
-                    : null,
-              ),
-              const SizedBox(height: 8),
-              AppButton(
-                label: 'Create account',
-                isLoading: _isLoading,
-                onPressed: _signUp,
-              ),
-              TextButton(
-                onPressed: _isLoading ? null : _goToLogin,
-                child: const Text('Already have an account? Log in'),
-              ),
-            ],
+    return Form(
+      key: _formKey,
+      child: AuthFormLayout(
+        title: 'Sign up',
+        subtitle: 'Fill in all fields to create an account',
+        children: [
+          AppTextField(
+            controller: _usernameController,
+            label: "What's your name?",
+            hint: 'Name or nickname',
+            autofillHints: const [AutofillHints.username],
+            textInputAction: TextInputAction.next,
+            validator: Validators.username,
           ),
-        ),
+          AppTextField(
+            controller: _emailController,
+            label: 'Email',
+            hint: 'Enter your email',
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            validator: Validators.email,
+          ),
+          AppTextField(
+            controller: _passwordController,
+            label: 'Password',
+            hint: 'At least 6 characters',
+            isPassword: true,
+            autofillHints: const [AutofillHints.newPassword],
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _signUp(),
+            validator: Validators.password,
+          ),
+          const SizedBox(height: 14),
+          AppButton(
+            label: 'Create account',
+            size: AppButtonSize.large,
+            isLoading: _isLoading,
+            onPressed: _signUp,
+          ),
+          const SizedBox(height: 6),
+          AuthSwitchLink(
+            question: 'Already have an account?',
+            action: 'Log in',
+            onPressed: _isLoading ? null : _goToLogin,
+          ),
+        ],
       ),
     );
   }

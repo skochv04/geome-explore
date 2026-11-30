@@ -1,6 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_text_styles.dart';
+
 enum AppButtonVariant { primary, secondary }
+
+enum AppButtonSize {
+  regular(height: 40, radius: 16),
+  large(height: 55, radius: 18);
+
+  const AppButtonSize({required this.height, required this.radius});
+
+  final double height;
+  final double radius;
+
+  TextStyle get textStyle =>
+      this == regular ? AppTextStyles.button : AppTextStyles.buttonLarge;
+}
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -9,6 +24,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.variant = AppButtonVariant.primary,
+    this.size = AppButtonSize.regular,
     this.icon,
   });
 
@@ -16,6 +32,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final AppButtonVariant variant;
+  final AppButtonSize size;
   final IconData? icon;
 
   @override
@@ -36,14 +53,30 @@ class AppButton extends StatelessWidget {
             ],
           );
 
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(size.radius),
+    );
+
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: size.height,
       child: switch (variant) {
-        AppButtonVariant.primary =>
-          FilledButton(onPressed: action, child: child),
-        AppButtonVariant.secondary =>
-          OutlinedButton(onPressed: action, child: child),
+        AppButtonVariant.primary => FilledButton(
+            onPressed: action,
+            style: FilledButton.styleFrom(
+              shape: shape,
+              textStyle: size.textStyle,
+            ),
+            child: child,
+          ),
+        AppButtonVariant.secondary => OutlinedButton(
+            onPressed: action,
+            style: OutlinedButton.styleFrom(
+              shape: shape,
+              textStyle: size.textStyle,
+            ),
+            child: child,
+          ),
       },
     );
   }

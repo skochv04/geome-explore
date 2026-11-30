@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class AppTextStyles {
+  static final TextStyle headingXL = GoogleFonts.montserrat(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+  );
+
   static final TextStyle heading = GoogleFonts.montserrat(
     fontSize: 18,
     fontWeight: FontWeight.w600,
@@ -14,6 +19,16 @@ abstract final class AppTextStyles {
 
   static final TextStyle bodySemiBold = GoogleFonts.montserrat(
     fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+
+  static final TextStyle small = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+  );
+
+  static final TextStyle label = GoogleFonts.montserrat(
+    fontSize: 12,
     fontWeight: FontWeight.w600,
   );
 

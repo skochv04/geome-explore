@@ -4,8 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../auth/data/auth_repository.dart';
-import '../../auth/screens/login_screen.dart';
-import '../../auth/screens/register_screen.dart';
+import '../../auth/screens/welcome_screen.dart';
 import '../../auth/validators.dart';
 import '../data/profile.dart';
 import '../data/profile_repository.dart';
@@ -18,50 +17,9 @@ class ProfileScreen extends StatelessWidget {
     return StreamBuilder<AuthState>(
       stream: AuthRepository.instance.authStateChanges,
       builder: (context, _) {
-        if (!AuthRepository.instance.isLoggedIn) return const _GuestView();
+        if (!AuthRepository.instance.isLoggedIn) return const WelcomeScreen();
         return _UserView(key: ValueKey(AuthRepository.instance.currentUser!.id));
       },
-    );
-  }
-}
-
-class _GuestView extends StatelessWidget {
-  const _GuestView();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.person_outline, size: 64),
-              const SizedBox(height: 16),
-              const Text(
-                'Log in to create posts, save them and see your profile.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Log in',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                ),
-              ),
-              const SizedBox(height: 12),
-              AppButton(
-                label: 'Sign up',
-                variant: AppButtonVariant.secondary,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

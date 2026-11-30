@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="103.72" height="144.648" viewBox="0 0 103.72 144.648" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group">
+<g id="Group_2">
+<g id="Vector">
+<use xlink:href="#stroke0_0_10" fill="#0054D2"/>
+<mask id="stroke1_0_10" maskUnits="userSpaceOnUse" x="0" y="0" width="104" height="145" fill="black">
+<rect fill="white" width="104" height="145"/>
+<use xlink:href="#stroke0_0_10"/>
+</mask>
+<path d="M99.72 52.8C99.72 69.16 82.83 95.97 68.89 115C59.24 128.41 50.92 138.06 50.92 138.06L35.64 115.27L10.97 78C6.68 70.76 4 61.91 4 52.8C4 25.99 25.45 4 51.72 4C78.27 4 99.72 25.99 99.72 52.8Z" stroke-width="8" stroke="white" mask="url(#stroke1_0_10)"/>
+</g>
+</g>
+<path id="Vector_2" d="M51.9414 90C72.9282 90 89.9414 72.9868 89.9414 52C89.9414 31.0132 72.9282 14 51.9414 14C30.9546 14 13.9414 31.0132 13.9414 52C13.9414 72.9868 30.9546 90 51.9414 90Z" fill="white"/>
+</g>
+<defs>
+<path id="stroke0_0_10" d="M99.72 52.8C99.72 69.16 82.83 95.97 68.89 115C59.24 128.41 50.92 138.06 50.92 138.06L35.64 115.27L10.97 78C6.68 70.76 4 61.91 4 52.8C4 25.99 25.45 4 51.72 4C78.27 4 99.72 25.99 99.72 52.8Z"/>
+</defs>
+</svg>

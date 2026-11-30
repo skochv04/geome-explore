@@ -58,7 +58,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               const SizedBox(height: 16),
               AppTextField(
                 controller: _search,
-                label: 'Search posts and places',
+                hint: 'Search posts and places',
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _applySearch(),
               ),

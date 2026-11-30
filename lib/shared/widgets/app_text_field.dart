@@ -1,26 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_text_styles.dart';
+
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     required this.controller,
-    required this.label,
+    this.label,
+    this.hint,
     this.validator,
     this.isPassword = false,
     this.keyboardType,
     this.autofillHints,
     this.textInputAction,
     this.onSubmitted,
+    this.bottomSpacing = 18,
   });
 
   final TextEditingController controller;
-  final String label;
+  final String? label;
+  final String? hint;
   final String? Function(String?)? validator;
   final bool isPassword;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final double bottomSpacing;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -32,27 +39,46 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextFormField(
-        controller: widget.controller,
-        validator: widget.validator,
-        obscureText: _obscured,
-        keyboardType: widget.keyboardType,
-        autofillHints: widget.autofillHints,
-        textInputAction: widget.textInputAction,
-        onFieldSubmitted: widget.onSubmitted,
-        decoration: InputDecoration(
-          labelText: widget.label,
-          border: const OutlineInputBorder(),
-          suffixIcon: widget.isPassword
-              ? IconButton(
-                  icon: Icon(
-                    _obscured ? Icons.visibility_off : Icons.visibility,
-                  ),
-                  onPressed: () => setState(() => _obscured = !_obscured),
-                )
-              : null,
-        ),
+      padding: EdgeInsets.only(bottom: widget.bottomSpacing),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.label != null) ...[
+            Text(
+              widget.label!,
+              style: AppTextStyles.label.copyWith(color: AppColors.dark),
+            ),
+            const SizedBox(height: 6),
+          ],
+          TextFormField(
+            controller: widget.controller,
+            validator: widget.validator,
+            obscureText: _obscured,
+            keyboardType: widget.keyboardType,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            onFieldSubmitted: widget.onSubmitted,
+            style: AppTextStyles.body.copyWith(color: AppColors.dark),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              suffixIconConstraints:
+                  const BoxConstraints(minWidth: 44, minHeight: 36),
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      tooltip: _obscured ? 'Show password' : 'Hide password',
+                      iconSize: 20,
+                      color: AppColors.gray,
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        _obscured ? Icons.visibility : Icons.visibility_off,
+                      ),
+                      onPressed: () => setState(() => _obscured = !_obscured),
+                    )
+                  : null,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../app/theme/app_colors.dart';
 
 class CoverImage extends StatelessWidget {
   const CoverImage({super.key, this.url, required this.height});
