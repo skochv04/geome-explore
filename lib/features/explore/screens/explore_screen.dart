@@ -5,7 +5,7 @@ import '../../city/data/city.dart';
 
 import '../data/explore_filter.dart';
 import '../widgets/city_catalog_view.dart';
-import '../widgets/post_card.dart';
+import '../widgets/post_grid.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
@@ -163,7 +163,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               if (posts.isEmpty)
                 const Text('No collections match these filters.')
               else
-                for (final post in posts) PostCard(post: post),
+                PostGrid(posts: posts, fallbackImageUrl: widget.city.imageUrl),
               if (query.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Text(

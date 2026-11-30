@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -20,27 +20,13 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = username.isNotEmpty ? username[0].toUpperCase() : '?';
-    final hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;
-
     return SizedBox(
       width: _size,
       height: _size,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          CircleAvatar(
-            radius: _size / 2,
-            backgroundColor: AppColors.lightBlue,
-            foregroundImage: hasImage ? NetworkImage(imageUrl!) : null,
-            child: Text(
-              initial,
-              style: AppTextStyles.headingXL.copyWith(
-                fontSize: 48,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
+          UserAvatar(username: username, imageUrl: imageUrl, size: _size),
           Positioned(
             left: 91,
             top: 93,

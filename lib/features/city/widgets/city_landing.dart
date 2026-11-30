@@ -6,6 +6,7 @@ import '../../explore/data/explore_filter.dart';
 import '../../explore/widgets/city_catalog_view.dart';
 
 import '../data/city.dart';
+import 'recent_collections_carousel.dart';
 
 class CityLanding extends StatefulWidget {
   const CityLanding({
@@ -65,6 +66,10 @@ class _CityLandingState extends State<CityLanding> {
           city.description?.trim().isNotEmpty ?? false
               ? city.description!
               : 'A description for this city is not available yet.',
+        ),
+        RecentCollectionsCarousel(
+          city: city,
+          onSeeAll: () => widget.onExplore(const ExploreFilter()),
         ),
         _heading('Search'),
         AppTextField(

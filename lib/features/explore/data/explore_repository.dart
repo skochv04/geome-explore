@@ -30,7 +30,8 @@ class ExploreRepository {
     var query = _db
         .from('posts')
         .select(
-          'id, title, description, cover_url, duration_minutes, created_at'
+          'id, title, description, cover_url, duration_minutes, created_at, '
+          'author:profiles!posts_author_id_fkey(username, avatar_url)'
           '${filter.categoryId == null ? '' : ', matching_categories:post_categories!inner()'}'
           '${search.isEmpty ? '' : ', matching_places:post_places(places!inner())'}',
         )
