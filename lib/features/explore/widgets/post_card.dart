@@ -10,10 +10,16 @@ import '../../posts/widgets/save_collection_button.dart';
 import '../data/city_catalog.dart';
 
 class PostCard extends StatelessWidget {
-  const PostCard({super.key, required this.post, this.fallbackImageUrl});
+  const PostCard({
+    super.key,
+    required this.post,
+    this.fallbackImageUrl,
+    this.onClosed,
+  });
 
   final CityPost post;
   final String? fallbackImageUrl;
+  final VoidCallback? onClosed;
 
   static const double _imageAspectRatio = 16 / 10;
   static const double _titleHeight = 30;
@@ -35,11 +41,14 @@ class PostCard extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PostDetailsScreen(postId: post.id),
-        ),
-      ),
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PostDetailsScreen(postId: post.id),
+          ),
+        );
+        onClosed?.call();
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -51,7 +60,12 @@ class PostCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  NetworkPhoto(urls: [post.coverUrl, fallbackImageUrl]),
+                  NetworkPhoto(
+                    urls: [
+                      post.coverUrl,
+                      fallbackImageUrl ?? post.cityImageUrl,
+                    ],
+                  ),
                   Positioned(
                     left: 8,
                     right: 0,

@@ -9,12 +9,14 @@ class PostCategory {
 }
 
 class CityPlace {
-  const CityPlace({required this.name, this.address});
+  const CityPlace({required this.name, this.address, this.id});
 
+  final int? id;
   final String name;
   final String? address;
 
   factory CityPlace.fromMap(Map<String, dynamic> map) => CityPlace(
+    id: map['id'] as int?,
     name: map['name'] as String,
     address: map['address'] as String?,
   );
@@ -36,6 +38,7 @@ class CityPost {
     this.coverUrl,
     this.authorName,
     this.authorAvatarUrl,
+    this.cityImageUrl,
   });
 
   final int id;
@@ -44,6 +47,7 @@ class CityPost {
   final String? coverUrl;
   final String? authorName;
   final String? authorAvatarUrl;
+  final String? cityImageUrl;
   final int durationMinutes;
   final DateTime createdAt;
   final List<int> categoryIds;
@@ -59,6 +63,8 @@ class CityPost {
       coverUrl: map['cover_url'] as String?,
       authorName: author?['username'] as String?,
       authorAvatarUrl: author?['avatar_url'] as String?,
+      cityImageUrl:
+          (map['city'] as Map<String, dynamic>?)?['image_url'] as String?,
       durationMinutes: map['duration_minutes'] as int,
       createdAt: DateTime.parse(map['created_at'] as String),
       categoryIds: (map['post_categories'] as List<dynamic>? ?? [])

@@ -179,6 +179,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('only the author sees the edit button', (tester) async {
+    final own = PostDetails(
+      post: post,
+      categories: const [],
+      places: const [],
+      authorId: 'user-1',
+    );
+    for (final (userId, visible) in [('user-1', true), ('user-2', false)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PostDetailsScreen(
+            key: ValueKey(userId),
+            postId: 7,
+            repository: _Repository((_) async => own),
+            currentUserId: () => userId,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Edit'), visible ? findsOneWidget : findsNothing);
+    }
+  });
+
   testWidgets('failed loading can be retried', (tester) async {
     var calls = 0;
     await tester.pumpWidget(

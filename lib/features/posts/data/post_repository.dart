@@ -27,8 +27,8 @@ class PostRepository {
     final row = await _db
         .from('posts')
         .select(
-          'id, title, description, cover_url, duration_minutes, created_at, '
-          'updated_at, city:cities(id, name, country, image_url), '
+          'id, author_id, title, description, cover_url, duration_minutes, '
+          'created_at, updated_at, city:cities(id, name, country, image_url), '
           'author:profiles!posts_author_id_fkey(username, avatar_url)',
         )
         .eq('id', postId)
@@ -67,6 +67,7 @@ class PostRepository {
       city: row['city'] == null
           ? null
           : City.fromMap(row['city'] as Map<String, dynamic>),
+      authorId: row['author_id'] as String?,
       authorUsername:
           (row['author'] as Map<String, dynamic>?)?['username'] as String?,
       authorAvatarUrl:

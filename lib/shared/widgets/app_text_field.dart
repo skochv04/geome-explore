@@ -18,6 +18,9 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
+    this.minLines,
+    this.maxLines = 1,
     this.bottomSpacing = 18,
   });
 
@@ -32,6 +35,9 @@ class AppTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final int? minLines;
+  final int maxLines;
   final double bottomSpacing;
 
   @override
@@ -55,7 +61,11 @@ class _AppTextFieldState extends State<AppTextField> {
             validator: widget.validator,
             enabled: widget.enabled,
             obscureText: _obscured,
-            keyboardType: widget.keyboardType,
+            keyboardType: widget.keyboardType ??
+                (widget.maxLines > 1 ? TextInputType.multiline : null),
+            minLines: widget.minLines,
+            maxLines: widget.isPassword ? 1 : widget.maxLines,
+            onChanged: widget.onChanged,
             autofillHints: widget.autofillHints,
             textInputAction: widget.textInputAction,
             onFieldSubmitted: widget.onSubmitted,

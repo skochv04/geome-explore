@@ -13,9 +13,10 @@ import 'post_place_tile.dart';
 import 'save_collection_button.dart';
 
 class PostDetailsContent extends StatelessWidget {
-  const PostDetailsContent({super.key, required this.details});
+  const PostDetailsContent({super.key, required this.details, this.onEdit});
 
   final PostDetails details;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,7 @@ class PostDetailsContent extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        _Cover(urls: [post.coverUrl, city?.imageUrl]),
+        _Cover(urls: [post.coverUrl, city?.imageUrl], onEdit: onEdit),
         Padding(
           padding: const EdgeInsets.fromLTRB(25, 20, 25, 32),
           child: Column(
@@ -171,9 +172,10 @@ class PostDetailsContent extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.urls});
+  const _Cover({required this.urls, this.onEdit});
 
   final List<String?> urls;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +202,17 @@ class _Cover extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+                if (onEdit != null)
+                  PhotoOverlayButton(
+                    size: 36,
+                    tooltip: 'Edit',
+                    onPressed: onEdit!,
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                  ),
                 const SaveCollectionButton(size: 36),
               ],
             ),

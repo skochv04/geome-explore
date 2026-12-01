@@ -42,6 +42,7 @@ class PostDetails {
     required this.categories,
     required this.places,
     this.city,
+    this.authorId,
     this.authorUsername,
     this.authorAvatarUrl,
     this.updatedAt,
@@ -49,6 +50,7 @@ class PostDetails {
 
   final CityPost post;
   final City? city;
+  final String? authorId;
   final String? authorUsername;
   final String? authorAvatarUrl;
   final DateTime? updatedAt;

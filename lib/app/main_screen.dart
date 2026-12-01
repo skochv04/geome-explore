@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../features/auth/data/auth_repository.dart';
 import '../features/city/data/city_selection.dart';
 import '../features/city/screens/city_screen.dart';
 import '../features/explore/data/explore_filter.dart';
 import '../features/explore/screens/explore_screen.dart';
+import '../features/posts/screens/post_editor_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
 import 'theme/app_colors.dart';
 
@@ -20,6 +22,7 @@ class _MainScreenState extends State<MainScreen> {
   ExploreFilter _exploreFilter = const ExploreFilter();
   int _exploreRevision = 0;
   int? _filterCityId;
+  int _contentRevision = 0;
 
   @override
   void initState() {
@@ -43,6 +46,30 @@ class _MainScreenState extends State<MainScreen> {
     _citySelection.removeListener(_onCityChanged);
     _citySelection.dispose();
     super.dispose();
+  }
+
+  static const _createTab = 2;
+  static const _profilePage = 3;
+
+  Future<void> _create() async {
+    if (!AuthRepository.instance.isLoggedIn) {
+      setState(() => _selectedIndex = _profilePage);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Log in to create a collection.')),
+        );
+      return;
+    }
+    final created = await PostEditorScreen.create(
+      context,
+      cityId: _citySelection.selectedCity?.id,
+    );
+    if (!created || !mounted) return;
+    setState(() {
+      _contentRevision++;
+      _exploreRevision++;
+    });
   }
 
   void _openExplore(ExploreFilter filter) {
@@ -84,7 +111,10 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Offstage(
               offstage: _selectedIndex != 0,
-              child: CityScreen(onExplore: _openExplore),
+              child: CityScreen(
+                key: ValueKey(_contentRevision),
+                onExplore: _openExplore,
+              ),
             ),
             if (_selectedIndex == 1) _explore(),
             if (_selectedIndex == 2)
@@ -98,9 +128,17 @@ class _MainScreenState extends State<MainScreen> {
           ],
         ),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
+          selectedIndex: _selectedIndex < _createTab
+              ? _selectedIndex
+              : _selectedIndex + 1,
           onDestinationSelected: (index) {
-            setState(() => _selectedIndex = index);
+            if (index == _createTab) {
+              _create();
+              return;
+            }
+            setState(
+              () => _selectedIndex = index < _createTab ? index : index - 1,
+            );
           },
           backgroundColor: AppColors.white,
           indicatorColor: AppColors.lightBlue,
@@ -114,6 +152,10 @@ class _MainScreenState extends State<MainScreen> {
               icon: Icon(Icons.explore_outlined),
               selectedIcon: Icon(Icons.explore),
               label: 'Explore',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.add_circle, color: AppColors.primary, size: 34),
+              label: 'Create',
             ),
             NavigationDestination(
               icon: Icon(Icons.bookmark_border),

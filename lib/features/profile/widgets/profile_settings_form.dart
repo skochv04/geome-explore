@@ -10,6 +10,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/validators.dart';
 import '../../city/data/city.dart';
 import '../../city/data/city_selection.dart';
+import '../../posts/screens/my_posts_screen.dart';
 import '../data/profile.dart';
 import '../data/profile_repository.dart';
 import 'profile_avatar.dart';
@@ -131,6 +132,15 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
             style: AppTextStyles.caption.copyWith(color: AppColors.gray),
           ),
           const SizedBox(height: 16),
+          _MyCollectionsTile(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    MyPostsScreen(cityId: selection.selectedCity?.id),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           AppTextField(
             controller: _usernameController,
             label: 'Name',
@@ -176,6 +186,48 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
             onPressed: _saving ? null : widget.onLogOut,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MyCollectionsTile extends StatelessWidget {
+  const _MyCollectionsTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.lightGray),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.collections_bookmark_outlined,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'My collections',
+                  style: AppTextStyles.bodySemiBold.copyWith(
+                    color: AppColors.dark,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.gray),
+            ],
+          ),
+        ),
       ),
     );
   }
