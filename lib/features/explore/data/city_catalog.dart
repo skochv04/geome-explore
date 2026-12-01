@@ -9,16 +9,31 @@ class PostCategory {
 }
 
 class CityPlace {
-  const CityPlace({required this.name, this.address, this.id});
+  const CityPlace({
+    required this.name,
+    this.address,
+    this.id,
+    this.googlePlaceId,
+    this.latitude,
+    this.longitude,
+  });
 
   final int? id;
   final String name;
   final String? address;
+  final String? googlePlaceId;
+  final double? latitude;
+  final double? longitude;
+
+  bool get isFromGoogle => id == null && googlePlaceId != null;
 
   factory CityPlace.fromMap(Map<String, dynamic> map) => CityPlace(
     id: map['id'] as int?,
     name: map['name'] as String,
     address: map['address'] as String?,
+    googlePlaceId: map['google_place_id'] as String?,
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
   );
 
   bool matches(String query) =>

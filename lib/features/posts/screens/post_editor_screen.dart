@@ -111,17 +111,66 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     final place = await PlacePickerSheet.show(
       context,
       cityName: city.name,
-      search: (query) => _repository.searchPlaces(city.id, query),
+      search: (query) => _searchPlaces(city, query),
       excludedPlaceIds: {
         for (final step in _draft.steps)
           if (step.place.id != null) step.place.id!,
       },
     );
     if (place == null || !mounted) return;
+
+    var picked = place;
+    if (place.isFromGoogle) {
+      try {
+        picked = await _repository.importGooglePlace(city.id, place);
+      } catch (e) {
+        if (mounted) setState(() => _error = errorMessage(e));
+        return;
+      }
+      if (!mounted) return;
+      if (_draft.steps.any((step) => step.place.id == picked.id)) {
+        setState(() => _error = '${picked.name} is already in the route.');
+        return;
+      }
+    }
     setState(() {
-      _draft.steps.add(DraftStep(place: place));
+      _draft.steps.add(DraftStep(place: picked));
       _error = null;
     });
+  }
+
+  Future<List<CityPlace>> _searchPlaces(City city, String query) async {
+    final results = await Future.wait([
+      _repository.searchPlaces(city.id, query),
+      _searchGooglePlaces(city, query),
+    ]);
+    final local = results[0];
+    final knownGoogleIds = {
+      for (final place in local)
+        if (place.googlePlaceId != null) place.googlePlaceId!,
+    };
+    final knownNames = {
+      for (final place in local) place.name.trim().toLowerCase(),
+    };
+    return [
+      ...local,
+      for (final place in results[1])
+        if (!knownGoogleIds.contains(place.googlePlaceId) &&
+            !knownNames.contains(place.name.trim().toLowerCase()))
+          place,
+    ];
+  }
+
+  Future<List<CityPlace>> _searchGooglePlaces(City city, String query) async {
+    try {
+      return await _repository.searchGooglePlaces(
+        query,
+        city: '${city.name}, ${city.country}',
+      );
+    } catch (e) {
+      debugPrint('Google Places search failed: $e');
+      return const [];
+    }
   }
 
   void _removeStep(DraftStep step) {

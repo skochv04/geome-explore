@@ -195,10 +195,20 @@ class _PlacePickerSheetState extends State<PlacePickerSheet> {
                     final place = places[index];
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
-                        Icons.place_outlined,
+                      leading: Icon(
+                        place.isFromGoogle
+                            ? Icons.travel_explore
+                            : Icons.place_outlined,
                         color: AppColors.primary,
                       ),
+                      trailing: place.isFromGoogle
+                          ? Text(
+                              'Google Maps',
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.gray,
+                              ),
+                            )
+                          : null,
                       title: Text(
                         place.name,
                         style: AppTextStyles.bodySemiBold.copyWith(

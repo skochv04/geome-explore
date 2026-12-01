@@ -76,11 +76,50 @@ class PostEditorRepository {
         '"${pattern.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"';
     final rows = await _db
         .from('places')
-        .select('id, name, address')
+        .select('id, name, address, google_place_id')
         .eq('city_id', cityId)
         .or('name.ilike.$literal,address.ilike.$literal')
         .order('name', ascending: true)
         .range(0, 29);
     return rows.map(CityPlace.fromMap).toList();
+  }
+
+  Future<List<CityPlace>> searchGooglePlaces(
+    String query, {
+    required String city,
+  }) async {
+    final search = query.trim();
+    if (search.isEmpty) return [];
+    final response = await _db.functions.invoke(
+      'search-places',
+      body: {'query': search, 'city': city},
+    );
+    final data = response.data as Map<String, dynamic>;
+    return [
+      for (final place in data['places'] as List<dynamic>? ?? [])
+        CityPlace.fromMap(place as Map<String, dynamic>),
+    ];
+  }
+
+  Future<CityPlace> importGooglePlace(int cityId, CityPlace place) async {
+    final id = await _db.rpc(
+      'import_google_place',
+      params: {
+        'p_city_id': cityId,
+        'p_google_place_id': place.googlePlaceId,
+        'p_name': place.name,
+        'p_address': place.address,
+        'p_latitude': place.latitude,
+        'p_longitude': place.longitude,
+      },
+    );
+    return CityPlace(
+      id: id as int,
+      name: place.name,
+      address: place.address,
+      googlePlaceId: place.googlePlaceId,
+      latitude: place.latitude,
+      longitude: place.longitude,
+    );
   }
 }
