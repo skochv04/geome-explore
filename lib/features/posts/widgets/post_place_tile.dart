@@ -4,6 +4,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/photo_gallery_screen.dart';
+import '../../places/screens/place_details_screen.dart';
 import '../data/post_details.dart';
 
 class PostPlaceTile extends StatelessWidget {
@@ -46,10 +47,28 @@ class PostPlaceTile extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  place?.name ?? 'Place unavailable',
-                  style: AppTextStyles.bodySemiBold.copyWith(
-                    color: AppColors.dark,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: place == null
+                      ? null
+                      : () => PlaceDetailsScreen.open(context, entry.placeId),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          place?.name ?? 'Place unavailable',
+                          style: AppTextStyles.bodySemiBold.copyWith(
+                            color: AppColors.dark,
+                          ),
+                        ),
+                      ),
+                      if (place != null)
+                        const Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: AppColors.gray,
+                        ),
+                    ],
                   ),
                 ),
               ),

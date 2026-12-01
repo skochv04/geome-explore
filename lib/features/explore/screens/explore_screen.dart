@@ -5,6 +5,7 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../city/data/city.dart';
+import '../../places/screens/place_details_screen.dart';
 
 import '../data/explore_filter.dart';
 import '../widgets/city_catalog_view.dart';
@@ -197,6 +198,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       subtitle: place.address == null
                           ? null
                           : Text(place.address!),
+                      trailing: place.id == null
+                          ? null
+                          : const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.gray,
+                            ),
+                      onTap: place.id == null
+                          ? null
+                          : () => PlaceDetailsScreen.open(context, place.id!),
                     ),
               ],
               pagination,
