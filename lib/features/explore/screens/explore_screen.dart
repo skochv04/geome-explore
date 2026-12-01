@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../city/data/city.dart';
 
@@ -24,6 +27,13 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
+  static const _durations = {
+    0: 'Any',
+    120: 'Up to 2 h',
+    300: 'Up to 5 h',
+    1440: 'Full day',
+  };
+
   late final _search = TextEditingController(text: widget.initialFilter.query);
   late ExploreFilter _filter = widget.initialFilter;
 
@@ -48,12 +58,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
           final posts = catalog.posts;
           final query = _filter.query.trim();
           final places = catalog.places;
+          final categoryNames = {
+            for (final category in catalog.categories)
+              category.id: category.name,
+          };
           return ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(25, 16, 25, 24),
             children: [
               Text(
                 'Explore ${widget.city.name}',
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: AppTextStyles.heading.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.dark,
+                ),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -61,54 +78,74 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 hint: 'Search posts and places',
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _applySearch(),
-              ),
-              TextButton(onPressed: _applySearch, child: const Text('Search')),
-              DropdownButtonFormField<int>(
-                style: Theme.of(context).textTheme.bodyMedium,
-                initialValue: _filter.maxDuration ?? 0,
-                decoration: const InputDecoration(
-                  labelText: 'Maximum duration',
+                suffixIcon: IconButton(
+                  tooltip: 'Search',
+                  iconSize: 20,
+                  color: AppColors.primary,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.search),
+                  onPressed: _applySearch,
                 ),
-                items: [
-                  DropdownMenuItem(value: 0, child: Text('Any duration')),
-                  DropdownMenuItem(value: 120, child: Text('2 hours')),
-                  DropdownMenuItem(value: 300, child: Text('5 hours')),
-                  DropdownMenuItem(value: 1440, child: Text('Full day')),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AppDropdownField<int>(
+                      label: 'Duration',
+                      value: _filter.maxDuration ?? 0,
+                      items: _durations.keys.toList(),
+                      itemLabel: (minutes) => _durations[minutes]!,
+                      onChanged: (value) => _update(
+                        ExploreFilter(
+                          query: _filter.query,
+                          maxDuration: value == 0 ? null : value,
+                          categoryId: _filter.categoryId,
+                          sort: _filter.sort,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppDropdownField<PostSort>(
+                      label: 'Sort by',
+                      value: _filter.sort,
+                      items: PostSort.values,
+                      itemLabel: (sort) => switch (sort) {
+                        PostSort.newest => 'Newest',
+                        PostSort.mostSaved => 'Most saved',
+                        PostSort.shortest => 'Shortest',
+                      },
+                      itemEnabled: (sort) => sort != PostSort.mostSaved,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        _update(
+                          ExploreFilter(
+                            query: _filter.query,
+                            maxDuration: _filter.maxDuration,
+                            categoryId: _filter.categoryId,
+                            sort: value,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
-                onChanged: (value) => _update(
-                  ExploreFilter(
-                    query: _filter.query,
-                    maxDuration: value == 0 ? null : value,
-                    categoryId: _filter.categoryId,
-                    sort: _filter.sort,
-                  ),
-                ),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<int>(
-                style: Theme.of(context).textTheme.bodyMedium,
-                initialValue: _filter.categoryId ?? 0,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Category'),
+              AppDropdownField<int>(
+                label: 'Category',
+                value: _filter.categoryId ?? 0,
                 items: [
-                  const DropdownMenuItem(
-                    value: 0,
-                    child: Text('All categories'),
-                  ),
+                  0,
                   if (_filter.categoryId != null &&
-                      !catalog.categories.any(
-                        (category) => category.id == _filter.categoryId,
-                      ))
-                    DropdownMenuItem(
-                      value: _filter.categoryId,
-                      child: const Text('Selected category'),
-                    ),
-                  for (final category in catalog.categories)
-                    DropdownMenuItem(
-                      value: category.id,
-                      child: Text(category.name),
-                    ),
+                      !categoryNames.containsKey(_filter.categoryId))
+                    _filter.categoryId!,
+                  ...categoryNames.keys,
                 ],
+                itemLabel: (id) => id == 0
+                    ? 'All categories'
+                    : categoryNames[id] ?? 'Selected category',
                 onChanged: (value) => _update(
                   ExploreFilter(
                     query: _filter.query,
@@ -118,43 +155,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<PostSort>(
-                style: Theme.of(context).textTheme.bodyMedium,
-                initialValue: _filter.sort,
-                decoration: const InputDecoration(labelText: 'Sort by'),
-                items: [
-                  DropdownMenuItem(
-                    value: PostSort.newest,
-                    child: Text('Newest'),
-                  ),
-                  DropdownMenuItem(
-                    enabled: false,
-                    value: PostSort.mostSaved,
-                    child: Text('Most saved (unavailable)'),
-                  ),
-                  DropdownMenuItem(
-                    value: PostSort.shortest,
-                    child: Text('Shortest duration'),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  _update(
-                    ExploreFilter(
-                      query: _filter.query,
-                      maxDuration: _filter.maxDuration,
-                      categoryId: _filter.categoryId,
-                      sort: value,
-                    ),
-                  );
-                },
-              ),
-              if (_filter.sort == PostSort.mostSaved) ...[
-                const SizedBox(height: 12),
-                const Text('Popularity ranking is currently unavailable.'),
-              ],
-              const SizedBox(height: 24),
+              if (_filter.sort == PostSort.mostSaved)
+                Text(
+                  'Popularity ranking is currently unavailable.',
+                  style: AppTextStyles.caption.copyWith(color: AppColors.gray),
+                ),
+              const SizedBox(height: 8),
               Text(
                 'Collections',
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -170,8 +176,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   'Places',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                const Text(
+                Text(
                   'Place results match your search; duration and category apply to collections.',
+                  style: AppTextStyles.caption.copyWith(color: AppColors.gray),
                 ),
                 if (places.isEmpty)
                   const Padding(
@@ -181,9 +188,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 else
                   for (final place in places)
                     ListTile(
-                      leading: const Icon(Icons.place_outlined),
-                      titleTextStyle: Theme.of(context).textTheme.bodyMedium,
-                      subtitleTextStyle: Theme.of(context).textTheme.bodySmall,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.place_outlined,
+                        color: AppColors.primary,
+                      ),
+                      titleTextStyle: AppTextStyles.bodySemiBold.copyWith(
+                        color: AppColors.dark,
+                      ),
+                      subtitleTextStyle: AppTextStyles.caption.copyWith(
+                        color: AppColors.gray,
+                      ),
                       title: Text(place.name),
                       subtitle: place.address == null
                           ? null

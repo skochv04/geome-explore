@@ -17,6 +17,13 @@ CityPost _post(int id, {String? author, int minutes = 150}) => CityPost(
   authorName: author,
 );
 
+class _Observer extends NavigatorObserver {
+  int pushes = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => pushes++;
+}
+
 void main() {
   test('formats durations', () {
     expect(PostCard.formatDuration(45), '45 min');
@@ -38,8 +45,39 @@ void main() {
 
     expect(find.text('Collection 1'), findsOneWidget);
     expect(find.text('2 h 30 min'), findsOneWidget);
-    expect(find.text('by stas'), findsOneWidget);
+    expect(find.text('stas'), findsOneWidget);
+
+    final title = tester.getRect(find.text('Collection 1'));
+    final author = tester.getRect(find.text('stas'));
+    expect(author.top - title.bottom, lessThanOrEqualTo(4));
     expect(find.byType(UserAvatar), findsOneWidget);
+  });
+
+  testWidgets('avatar sits on the duration line; save does not open post', (
+    tester,
+  ) async {
+    final observer = _Observer();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorObservers: [observer],
+        home: Scaffold(
+          body: SizedBox(
+            width: 165,
+            child: PostCard(post: _post(1, author: 'stas')),
+          ),
+        ),
+      ),
+    );
+    final pushes = observer.pushes;
+
+    final avatar = tester.getRect(find.byType(UserAvatar));
+    final badge = tester.getRect(find.text('2 h 30 min'));
+    expect(avatar.center.dy, moreOrLessEquals(badge.center.dy, epsilon: 1));
+
+    await tester.tap(find.bySemanticsLabel('Save collection'));
+    await tester.pump();
+    expect(find.text('Saving collections is not available yet.'), findsOne);
+    expect(observer.pushes, pushes);
   });
 
   testWidgets('hides the avatar when the author is unknown', (tester) async {

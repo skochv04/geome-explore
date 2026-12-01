@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -35,7 +36,6 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
     final author = post.authorName;
 
     return InkWell(
@@ -62,22 +62,45 @@ class PostCard extends StatelessWidget {
                         if (url != null && url.trim().isNotEmpty) url,
                     ],
                   ),
-                  if (author != null)
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      child: UserAvatar(
-                        username: author,
-                        imageUrl: post.authorAvatarUrl,
-                        size: 28,
-                        borderColor: AppColors.white,
-                      ),
-                    ),
                   Positioned(
+                    left: 8,
                     right: 0,
-                    bottom: 8,
-                    child: _DurationBadge(
-                      label: formatDuration(post.durationMinutes),
+                    bottom: 6,
+                    child: Row(
+                      children: [
+                        if (author != null) ...[
+                          UserAvatar(
+                            username: author,
+                            imageUrl: post.authorAvatarUrl,
+                            size: 26,
+                            borderColor: AppColors.white,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: _DurationBadge(
+                              label: formatDuration(post.durationMinutes),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    right: 2,
+                    top: 2,
+                    child: _SaveButton(
+                      onPressed: () => ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Saving collections is not available yet.',
+                            ),
+                          ),
+                        ),
                     ),
                   ),
                 ],
@@ -85,25 +108,21 @@ class PostCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            height: scaler.scale(_titleHeight),
-            child: Text(
-              post.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.label.copyWith(color: AppColors.dark),
-            ),
+          Text(
+            post.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.label.copyWith(color: AppColors.dark),
           ),
-          const SizedBox(height: 2),
-          SizedBox(
-            height: scaler.scale(_authorHeight),
-            child: Text(
-              author == null ? '' : 'by $author',
+          if (author != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              author,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.caption.copyWith(color: AppColors.gray),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -135,6 +154,51 @@ class _CoverImage extends StatelessWidget {
   }
 }
 
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.white.withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.18),
+                blurRadius: 6,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: SizedBox.square(
+            dimension: 30,
+            child: Center(
+              child: SvgPicture.asset(
+                'assets/images/icons/bookmark.svg',
+                width: 12,
+                height: 17.6,
+                semanticsLabel: 'Save collection',
+                colorFilter: const ColorFilter.mode(
+                  AppColors.primary,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DurationBadge extends StatelessWidget {
   const _DurationBadge({required this.label});
 
@@ -154,11 +218,15 @@ class _DurationBadge extends StatelessWidget {
           children: [
             const Icon(Icons.schedule, size: 12, color: AppColors.white),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: AppTextStyles.caption.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

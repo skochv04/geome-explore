@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.isPassword = false,
     this.enabled = true,
+    this.suffixIcon,
     this.keyboardType,
     this.autofillHints,
     this.textInputAction,
@@ -26,6 +27,7 @@ class AppTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final bool isPassword;
   final bool enabled;
+  final Widget? suffixIcon;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
@@ -62,8 +64,10 @@ class _AppTextFieldState extends State<AppTextField> {
             ),
             decoration: InputDecoration(
               hintText: widget.hint,
-              suffixIconConstraints:
-                  const BoxConstraints(minWidth: 44, minHeight: 36),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 44,
+                minHeight: 36,
+              ),
               suffixIcon: widget.isPassword
                   ? IconButton(
                       tooltip: _obscured ? 'Show password' : 'Hide password',
@@ -75,7 +79,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       ),
                       onPressed: () => setState(() => _obscured = !_obscured),
                     )
-                  : null,
+                  : widget.suffixIcon,
             ),
           ),
         ],

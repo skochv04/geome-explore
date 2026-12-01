@@ -9,6 +9,7 @@ abstract final class AppTheme {
       seedColor: AppColors.primary,
       primary: AppColors.primary,
       surface: AppColors.background,
+      onSurface: AppColors.dark,
     );
 
     OutlineInputBorder border(Color color, [double width = 0.75]) =>

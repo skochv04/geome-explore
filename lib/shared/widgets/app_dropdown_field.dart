@@ -11,6 +11,7 @@ class AppDropdownField<T> extends StatelessWidget {
     required this.itemLabel,
     required this.onChanged,
     this.value,
+    this.itemEnabled,
     this.label,
     this.hint,
     this.bottomSpacing = 18,
@@ -20,6 +21,7 @@ class AppDropdownField<T> extends StatelessWidget {
   final String Function(T) itemLabel;
   final ValueChanged<T?>? onChanged;
   final T? value;
+  final bool Function(T)? itemEnabled;
   final String? label;
   final String? hint;
   final double bottomSpacing;
@@ -58,7 +60,15 @@ class AppDropdownField<T> extends StatelessWidget {
             ),
             items: [
               for (final item in items)
-                DropdownMenuItem<T>(value: item, child: Text(itemLabel(item))),
+                DropdownMenuItem<T>(
+                  value: item,
+                  enabled: itemEnabled?.call(item) ?? true,
+                  child: Text(
+                    itemLabel(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
             ],
             onChanged: onChanged,
           ),
