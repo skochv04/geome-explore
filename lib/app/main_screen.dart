@@ -9,6 +9,7 @@ import '../features/explore/data/explore_filter.dart';
 import '../features/explore/screens/explore_screen.dart';
 import '../features/posts/screens/post_editor_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
+import '../features/saved/data/saved_posts_controller.dart';
 import 'theme/app_colors.dart';
 
 class MainScreen extends StatefulWidget {
@@ -32,6 +33,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _citySelection.addListener(_onCityChanged);
     _citySelection.restore();
+    SavedPostsController.instance.start();
   }
 
   void _onCityChanged() {

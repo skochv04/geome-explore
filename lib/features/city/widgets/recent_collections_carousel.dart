@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../explore/data/city_catalog.dart';
+import '../../explore/data/explore_filter.dart';
 import '../../explore/data/explore_repository.dart';
 import '../../explore/widgets/post_card.dart';
 import '../data/city.dart';
@@ -11,11 +12,17 @@ class RecentCollectionsCarousel extends StatefulWidget {
     required this.city,
     required this.onSeeAll,
     this.edgePadding = 24,
+    this.title = 'Recently added',
+    this.sort = PostSort.newest,
+    this.emptyText = 'No collections in this city yet.',
   });
 
   final City city;
   final VoidCallback onSeeAll;
   final double edgePadding;
+  final String title;
+  final PostSort sort;
+  final String emptyText;
 
   @override
   State<RecentCollectionsCarousel> createState() =>
@@ -29,14 +36,26 @@ class _RecentCollectionsCarouselState extends State<RecentCollectionsCarousel> {
   late Future<List<CityPost>> _future = _load();
 
   Future<List<CityPost>> _load() async {
-    final page = await ExploreRepository.instance.getPosts(widget.city.id);
-    return page.items.take(_limit).toList();
+    final page = await ExploreRepository.instance.getPosts(
+      widget.city.id,
+      filter: ExploreFilter(sort: widget.sort),
+    );
+    return page.items
+        .where(
+          (post) =>
+              widget.sort != PostSort.mostSaved ||
+              (post.visibleSaveCount ?? 0) > 0,
+        )
+        .take(_limit)
+        .toList();
   }
 
   @override
   void didUpdateWidget(RecentCollectionsCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.city.id != widget.city.id) _future = _load();
+    if (oldWidget.city.id != widget.city.id || oldWidget.sort != widget.sort) {
+      _future = _load();
+    }
   }
 
   @override
@@ -52,7 +71,7 @@ class _RecentCollectionsCarouselState extends State<RecentCollectionsCarousel> {
             children: [
               Expanded(
                 child: Text(
-                  'Recently added',
+                  widget.title,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
@@ -85,7 +104,7 @@ class _RecentCollectionsCarouselState extends State<RecentCollectionsCarousel> {
             }
             final posts = snapshot.data!;
             if (posts.isEmpty) {
-              return const Text('No collections in this city yet.');
+              return Text(widget.emptyText);
             }
             return LayoutBuilder(
               builder: (context, constraints) {

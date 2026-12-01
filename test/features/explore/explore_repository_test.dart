@@ -149,7 +149,7 @@ void main() {
   });
 
   test(
-    'query errors propagate for retry and popularity never ranks one page',
+    'query errors propagate for retry and popularity is ranked by the server',
     () async {
       statusCode = 403;
       await expectLater(
@@ -157,14 +157,14 @@ void main() {
         throwsA(isA<PostgrestException>()),
       );
       requests.clear();
-      await expectLater(
-        repository.getPosts(
-          7,
-          filter: const ExploreFilter(sort: PostSort.mostSaved),
-        ),
-        throwsUnsupportedError,
+      statusCode = 200;
+      await repository.getPosts(
+        7,
+        filter: const ExploreFilter(sort: PostSort.mostSaved),
       );
-      expect(requests, isEmpty);
+      final query = requests.single.queryParameters;
+      expect(query['select'], contains('save_count'));
+      expect(query['order'], 'save_count.desc.nullslast,id.desc.nullslast');
     },
   );
 }

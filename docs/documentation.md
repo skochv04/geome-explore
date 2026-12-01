@@ -244,6 +244,25 @@ W bazie danych i w kodzie kolekcja nazywana jest postem (`post`). Tabela `post_p
 
 *Rysunek 1. Wstępny diagram relacji bazy danych Geome Explore.*
 
+### 7.1. Uprawnienia do tabeli `saved_posts`
+
+Zapisywanie kolekcji wymagało nadania roli `authenticated` uprawnień do tabeli `saved_posts` oraz włączenia dla niej RLS. Polityki ograniczają odczyt, dodawanie i usuwanie rekordów do zapisów zalogowanego użytkownika (`auth.uid() = user_id`).
+
+```sql
+grant select, insert, delete on public.saved_posts to authenticated;
+
+alter table public.saved_posts enable row level security;
+
+create policy "saved_posts_select_own" on public.saved_posts
+  for select to authenticated using (auth.uid() = user_id);
+
+create policy "saved_posts_insert_own" on public.saved_posts
+  for insert to authenticated with check (auth.uid() = user_id);
+
+create policy "saved_posts_delete_own" on public.saved_posts
+  for delete to authenticated using (auth.uid() = user_id);
+```
+
 
 ## 8. Implementacja
 

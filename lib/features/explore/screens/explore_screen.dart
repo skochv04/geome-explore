@@ -117,7 +117,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         PostSort.mostSaved => 'Most saved',
                         PostSort.shortest => 'Shortest',
                       },
-                      itemEnabled: (sort) => sort != PostSort.mostSaved,
                       onChanged: (value) {
                         if (value == null) return;
                         _update(
@@ -155,11 +154,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ),
               ),
-              if (_filter.sort == PostSort.mostSaved)
-                Text(
-                  'Popularity ranking is currently unavailable.',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.gray),
-                ),
               const SizedBox(height: 8),
               Text(
                 'Collections',

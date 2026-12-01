@@ -77,7 +77,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Save collection'));
     await tester.pump();
-    expect(find.text('Saving collections is not available yet.'), findsOne);
+    expect(find.text('Log in to save collections.'), findsOne);
     expect(observer.pushes, pushes);
   });
 

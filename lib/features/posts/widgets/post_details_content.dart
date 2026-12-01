@@ -34,7 +34,11 @@ class PostDetailsContent extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        _Cover(urls: [post.coverUrl, city?.imageUrl], onEdit: onEdit),
+        _Cover(
+          postId: post.id,
+          urls: [post.coverUrl, city?.imageUrl],
+          onEdit: onEdit,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(25, 20, 25, 32),
           child: Column(
@@ -172,8 +176,9 @@ class PostDetailsContent extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.urls, this.onEdit});
+  const _Cover({required this.postId, required this.urls, this.onEdit});
 
+  final int postId;
   final List<String?> urls;
   final VoidCallback? onEdit;
 
@@ -214,7 +219,7 @@ class _Cover extends StatelessWidget {
                     ),
                   )
                 else
-                  const SaveCollectionButton(size: 36),
+                  SaveCollectionButton(postId: postId, size: 36),
               ],
             ),
           ),

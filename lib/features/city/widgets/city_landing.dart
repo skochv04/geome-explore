@@ -115,9 +115,14 @@ class _CityLandingState extends State<CityLanding> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _heading('Popular collections'),
-                const Text(
-                  'Popularity is currently unavailable. Use See all to browse collections.',
+                RecentCollectionsCarousel(
+                  city: city,
+                  title: 'Popular collections',
+                  sort: PostSort.mostSaved,
+                  emptyText: 'No saved collections in this city yet.',
+                  onSeeAll: () => widget.onExplore(
+                    const ExploreFilter(sort: PostSort.mostSaved),
+                  ),
                 ),
                 _heading('Categories'),
                 if (catalog.categories.isEmpty)

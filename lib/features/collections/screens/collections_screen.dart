@@ -6,6 +6,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../explore/data/city_catalog.dart';
 import '../../explore/widgets/post_grid.dart';
+import '../../saved/data/saved_posts_controller.dart';
 import '../data/collections_repository.dart';
 
 enum CollectionsTab { mine, saved }
@@ -103,7 +104,15 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                   ),
                 );
               }
-              return _content(snapshot.data!);
+              if (_tab == CollectionsTab.mine) return _content(snapshot.data!);
+              final saved = SavedPostsController.instance;
+              return ListenableBuilder(
+                listenable: saved,
+                builder: (context, _) => _content([
+                  for (final post in snapshot.data!)
+                    if (!saved.isLoaded || saved.isSaved(post.id)) post,
+                ]),
+              );
             },
           ),
         ],

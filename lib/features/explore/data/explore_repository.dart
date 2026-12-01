@@ -23,15 +23,12 @@ class ExploreRepository {
     ExploreFilter filter = const ExploreFilter(),
     int offset = 0,
   }) async {
-    if (filter.sort == PostSort.mostSaved) {
-      throw UnsupportedError('Server-side popularity ranking is unavailable.');
-    }
     final search = filter.query.trim();
     var query = _db
         .from('posts')
         .select(
           'id, author_id, title, description, cover_url, duration_minutes, '
-          'created_at, '
+          'created_at, save_count, '
           'author:profiles!posts_author_id_fkey(username, avatar_url)'
           '${filter.categoryId == null ? '' : ', matching_categories:post_categories!inner()'}'
           '${search.isEmpty ? '' : ', matching_places:post_places(places!inner())'}',
@@ -54,7 +51,11 @@ class ExploreRepository {
     }
     final rows = await query
         .order(
-          filter.sort == PostSort.shortest ? 'duration_minutes' : 'created_at',
+          switch (filter.sort) {
+            PostSort.newest => 'created_at',
+            PostSort.mostSaved => 'save_count',
+            PostSort.shortest => 'duration_minutes',
+          },
           ascending: filter.sort == PostSort.shortest,
         )
         .order('id', ascending: false)

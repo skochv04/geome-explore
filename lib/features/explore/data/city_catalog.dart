@@ -83,7 +83,8 @@ class CityPost {
           .where((row) => row['places'] != null)
           .map((row) => row['places']['name'] as String)
           .toList(),
-      visibleSaveCount: visibleSaveCount,
+      visibleSaveCount:
+          visibleSaveCount ?? (map['save_count'] as num?)?.toInt(),
     );
   }
 }

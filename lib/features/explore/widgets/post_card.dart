@@ -98,10 +98,10 @@ class PostCard extends StatelessWidget {
                     ),
                   ),
                   if (!_isOwn)
-                    const Positioned(
+                    Positioned(
                       right: 2,
                       top: 2,
-                      child: SaveCollectionButton(),
+                      child: SaveCollectionButton(postId: post.id),
                     ),
                 ],
               ),
