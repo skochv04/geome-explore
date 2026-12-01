@@ -212,8 +212,9 @@ class _Cover extends StatelessWidget {
                       color: AppColors.primary,
                       size: 20,
                     ),
-                  ),
-                const SaveCollectionButton(size: 36),
+                  )
+                else
+                  const SaveCollectionButton(size: 36),
               ],
             ),
           ),

@@ -179,7 +179,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('only the author sees the edit button', (tester) async {
+  testWidgets('author sees edit instead of save', (tester) async {
     final own = PostDetails(
       post: post,
       categories: const [],
@@ -199,6 +199,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byTooltip('Edit'), visible ? findsOneWidget : findsNothing);
+      expect(
+        find.bySemanticsLabel('Save collection'),
+        visible ? findsNothing : findsOneWidget,
+      );
     }
   });
 

@@ -7,7 +7,8 @@ class CollectionsRepository {
 
   static final CollectionsRepository instance = CollectionsRepository();
   static const _postColumns =
-      'id, title, description, cover_url, duration_minutes, created_at, '
+      'id, author_id, title, description, cover_url, duration_minutes, '
+      'created_at, '
       'author:profiles!posts_author_id_fkey(username, avatar_url), '
       'city:cities(id, name, image_url)';
 

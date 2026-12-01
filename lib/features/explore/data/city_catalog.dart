@@ -36,6 +36,7 @@ class CityPost {
     required this.visibleSaveCount,
     this.description,
     this.coverUrl,
+    this.authorId,
     this.authorName,
     this.authorAvatarUrl,
     this.cityImageUrl,
@@ -47,6 +48,7 @@ class CityPost {
   final String title;
   final String? description;
   final String? coverUrl;
+  final String? authorId;
   final String? authorName;
   final String? authorAvatarUrl;
   final String? cityImageUrl;
@@ -66,6 +68,7 @@ class CityPost {
       title: map['title'] as String,
       description: map['description'] as String?,
       coverUrl: map['cover_url'] as String?,
+      authorId: map['author_id'] as String?,
       authorName: author?['username'] as String?,
       authorAvatarUrl: author?['avatar_url'] as String?,
       cityImageUrl: city?['image_url'] as String?,

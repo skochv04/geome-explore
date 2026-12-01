@@ -16,7 +16,7 @@ declare
   v_user uuid := auth.uid();
   v_post_id bigint := p_post_id;
   v_step jsonb;
-  v_index integer := 0;
+  v_index integer := 1;
   v_place_id bigint;
   v_step_id bigint;
   v_kept bigint[] := '{}';

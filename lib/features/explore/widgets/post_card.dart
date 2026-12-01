@@ -5,6 +5,7 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../posts/screens/post_details_screen.dart';
 import '../../posts/widgets/save_collection_button.dart';
 import '../data/city_catalog.dart';
@@ -34,6 +35,10 @@ class PostCard extends StatelessWidget {
         scaler.scale(_authorHeight) +
         4;
   }
+
+  bool get _isOwn =>
+      post.authorId != null &&
+      post.authorId == AuthRepository.instance.currentUser?.id;
 
   @override
   Widget build(BuildContext context) {
@@ -92,11 +97,12 @@ class PostCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Positioned(
-                    right: 2,
-                    top: 2,
-                    child: SaveCollectionButton(),
-                  ),
+                  if (!_isOwn)
+                    const Positioned(
+                      right: 2,
+                      top: 2,
+                      child: SaveCollectionButton(),
+                    ),
                 ],
               ),
             ),
