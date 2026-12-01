@@ -23,8 +23,9 @@ void main() {
     'cover_url': null,
     'duration_minutes': 120,
     'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-03T00:00:00Z',
     'city': {'id': 1, 'name': 'City', 'country': 'Country'},
-    'author': {'username': 'Author'},
+    'author': {'username': 'Author', 'avatar_url': 'https://example.com/a.png'},
   };
 
   Map<String, dynamic> place(int id, int position) => {
@@ -32,6 +33,10 @@ void main() {
     'position': position,
     'description': 'Author notes $id',
     'places': {'name': 'Place $id', 'address': null},
+    'post_place_photos': [
+      {'url': 'https://example.com/$id-b.jpg', 'position': 1},
+      {'url': 'https://example.com/$id-a.jpg', 'position': 0},
+    ],
   };
 
   setUp(() async {
@@ -92,16 +97,26 @@ void main() {
       expect(details.places.map((entry) => entry.placeId), [1, 2]);
       expect(details.places.first.description, 'Author notes 1');
       expect(details.places.first.place?.address, isNull);
+      expect(details.places.first.photoUrls, [
+        'https://example.com/1-a.jpg',
+        'https://example.com/1-b.jpg',
+      ]);
+      expect(details.authorAvatarUrl, 'https://example.com/a.png');
+      expect(details.isEdited, isTrue);
       final main = requests.first;
       expect(main.queryParameters['id'], 'eq.7');
       expect(
         main.queryParameters['select'],
-        contains('profiles!posts_author_id_fkey(username)'),
+        contains('profiles!posts_author_id_fkey(username,avatar_url)'),
       );
       for (final uri in requests.where(
         (uri) => uri.path.endsWith('post_places'),
       )) {
         expect(uri.queryParameters['post_id'], 'eq.7');
+        expect(
+          uri.queryParameters['select'],
+          contains('post_place_photos(url,position)'),
+        );
         expect(
           uri.queryParameters['order'],
           'position.asc.nullslast,place_id.asc.nullslast',

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geome_explore/features/explore/data/city_catalog.dart';
 import 'package:geome_explore/features/explore/widgets/post_card.dart';
 import 'package:geome_explore/features/explore/widgets/post_grid.dart';
+import 'package:geome_explore/shared/formatting.dart';
 import 'package:geome_explore/shared/widgets/user_avatar.dart';
 
 CityPost _post(int id, {String? author, int minutes = 150}) => CityPost(
@@ -26,9 +27,9 @@ class _Observer extends NavigatorObserver {
 
 void main() {
   test('formats durations', () {
-    expect(PostCard.formatDuration(45), '45 min');
-    expect(PostCard.formatDuration(120), '2 h');
-    expect(PostCard.formatDuration(150), '2 h 30 min');
+    expect(formatDuration(45), '45 min');
+    expect(formatDuration(120), '2 h');
+    expect(formatDuration(150), '2 h 30 min');
   });
 
   testWidgets('shows title, duration and author', (tester) async {

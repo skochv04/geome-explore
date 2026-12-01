@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:geome_explore/features/city/data/city.dart';
 import 'package:geome_explore/features/explore/data/city_catalog.dart';
 import 'package:geome_explore/features/explore/widgets/post_card.dart';
 import 'package:geome_explore/features/posts/data/post_details.dart';
 import 'package:geome_explore/features/posts/data/post_repository.dart';
 import 'package:geome_explore/features/posts/screens/post_details_screen.dart';
+import 'package:geome_explore/shared/widgets/network_photo.dart';
+import 'package:geome_explore/shared/widgets/photo_gallery_screen.dart';
 
 class _Repository extends PostRepository {
   _Repository(this.load);
@@ -55,7 +58,6 @@ void main() {
     result.complete(details);
     await tester.pumpAndSettle();
     expect(find.text('Collection title'), findsOneWidget);
-    expect(find.text('No description available.'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('No places available in this collection.'),
       250,
@@ -64,6 +66,116 @@ void main() {
       find.text('No places available in this collection.'),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows author, date, route steps, photos and notes', (
+    tester,
+  ) async {
+    final rich = PostDetails(
+      post: CityPost(
+        id: 7,
+        title: 'Collection title',
+        description: 'A slow walk through the old town.',
+        durationMinutes: 150,
+        createdAt: DateTime.now().subtract(const Duration(days: 3)),
+        categoryIds: const [],
+        placeNames: const [],
+        visibleSaveCount: null,
+      ),
+      city: const City(id: 1, name: 'Kraków', country: 'Poland'),
+      authorUsername: 'diana',
+      updatedAt: DateTime.now(),
+      categories: const [PostCategory(id: 1, name: 'Food')],
+      places: const [
+        PostPlace(
+          placeId: 1,
+          position: 0,
+          place: CityPlace(name: 'Market Square', address: 'Rynek Główny'),
+          description: 'Start with coffee here.',
+          photoUrls: ['https://example.com/1.jpg', 'https://example.com/2.jpg'],
+        ),
+        PostPlace(placeId: 2, position: 1, place: CityPlace(name: 'Wawel')),
+      ],
+    );
+    tester.view.physicalSize = const Size(390 * 3, 1600 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          postId: 7,
+          repository: _Repository((_) async => rich),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('diana'), findsOneWidget);
+    expect(find.text('Kraków · 3 days ago · edited'), findsOneWidget);
+    expect(find.text('2 h 30 min'), findsOneWidget);
+    expect(find.text('2 places'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('A slow walk through the old town.'), findsOneWidget);
+    expect(find.text('Market Square'), findsOneWidget);
+    expect(find.text('Rynek Główny'), findsOneWidget);
+    expect(find.text('Start with coffee here.'), findsOneWidget);
+    expect(find.text('Wawel'), findsOneWidget);
+    expect(find.text('Build route'), findsOneWidget);
+    expect(find.text('Google Maps'), findsOneWidget);
+    for (final url in [
+      'https://example.com/1.jpg',
+      'https://example.com/2.jpg',
+    ]) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is NetworkPhoto && widget.urls.contains(url),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('tapping a step photo opens it full screen', (tester) async {
+    final withPhotos = PostDetails(
+      post: post,
+      categories: const [],
+      places: const [
+        PostPlace(
+          id: 11,
+          placeId: 1,
+          position: 0,
+          place: CityPlace(name: 'Market Square'),
+          photoUrls: ['https://example.com/1.jpg', 'https://example.com/2.jpg'],
+        ),
+      ],
+    );
+    tester.view.physicalSize = const Size(390 * 3, 1600 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          postId: 7,
+          repository: _Repository((_) async => withPhotos),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Open photo 1 of 2'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoGalleryScreen), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoGalleryScreen), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

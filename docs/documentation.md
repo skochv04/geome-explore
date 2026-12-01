@@ -217,7 +217,7 @@ lib/
 
 ## 7. Model bazy danych
 
-Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje osiem tabel aplikacyjnych:
+Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje dziewięć tabel aplikacyjnych:
 
 
 - `profiles` – podstawowe dane profili użytkowników; uwierzytelnianie będzie obsługiwane przez Supabase Auth.
@@ -225,6 +225,7 @@ Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Sup
 - `places` – miejsca przypisane do miast.
 - `posts` – wpisy tworzone przez użytkowników, z tytułem, opisem i szacowanym czasem zwiedzania.
 - `post_places` – miejsca należące do wpisu, ich kolejność oraz opisy autora.
+- `post_place_photos` – zdjęcia autora dodane do poszczególnych miejsc we wpisie, wraz z ich kolejnością.
 - `categories` – dostępne kategorie wpisów.
 - `post_categories` – powiązania wpisów z kategoriami (relacja wiele do wielu).
 - `saved_posts` – wpisy zapisane przez użytkowników.

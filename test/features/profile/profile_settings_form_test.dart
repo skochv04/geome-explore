@@ -50,7 +50,7 @@ void main() {
     expect(find.text('stas'), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
     expect(find.text('Kraków, Poland'), findsOneWidget);
-    expect(find.text('Member since 2026-11-16'), findsOneWidget);
+    expect(find.text('Member since 16.11.2026'), findsOneWidget);
   });
 
   testWidgets('save is enabled only after a change', (tester) async {

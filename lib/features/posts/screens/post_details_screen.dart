@@ -30,51 +30,56 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     }
   }
 
+  Widget _message(Widget child) => Scaffold(
+    appBar: AppBar(),
+    body: Center(
+      child: Padding(padding: const EdgeInsets.all(24), child: child),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Collection')),
-      body: SafeArea(
-        child: FutureBuilder<PostDetails?>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Could not load this collection. Please try again.',
-                      ),
-                      const SizedBox(height: 16),
-                      AppButton(
-                        label: 'Try again',
-                        onPressed: () => setState(() {
-                          _future = _load();
-                        }),
-                      ),
-                    ],
-                  ),
+    return FutureBuilder<PostDetails?>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _message(const CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return _message(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Could not load this collection. Please try again.',
+                  textAlign: TextAlign.center,
                 ),
-              );
-            }
-            if (snapshot.data == null) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Collection not found or unavailable.'),
+                const SizedBox(height: 16),
+                AppButton(
+                  label: 'Try again',
+                  onPressed: () => setState(() {
+                    _future = _load();
+                  }),
                 ),
-              );
-            }
-            return PostDetailsContent(details: snapshot.data!);
-          },
-        ),
-      ),
+              ],
+            ),
+          );
+        }
+        if (snapshot.data == null) {
+          return _message(
+            const Text(
+              'Collection not found or unavailable.',
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
+        return Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: PostDetailsContent(details: snapshot.data!),
+          ),
+        );
+      },
     );
   }
 }

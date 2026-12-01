@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../shared/widgets/cover_image.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/formatting.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/network_photo.dart';
+import '../../../shared/widgets/photo_overlay_button.dart';
+import '../../../shared/widgets/user_avatar.dart';
 import '../data/post_details.dart';
 import 'post_place_tile.dart';
+import 'save_collection_button.dart';
 
 class PostDetailsContent extends StatelessWidget {
   const PostDetailsContent({super.key, required this.details});
@@ -13,53 +21,247 @@ class PostDetailsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final post = details.post;
     final city = details.city;
+    final author = details.authorUsername?.trim() ?? '';
+    final description = post.description?.trim() ?? '';
+    final places = details.places;
+    final meta = [
+      if (city != null) city.name,
+      formatRelativeDate(post.createdAt),
+      if (details.isEdited) 'edited',
+    ].join(' · ');
+
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.zero,
       children: [
-        Text(post.title, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 16),
-        CoverImage(url: post.coverUrl, height: 220),
-        const SizedBox(height: 16),
-        Text(
-          post.description?.trim().isNotEmpty ?? false
-              ? post.description!
-              : 'No description available.',
-        ),
-        const SizedBox(height: 24),
-        Text(
-          details.authorUsername?.trim().isNotEmpty ?? false
-              ? 'By ${details.authorUsername}'
-              : 'Author unavailable',
-        ),
-        const SizedBox(height: 8),
-        Text(
-          city == null ? 'City unavailable' : '${city.name}, ${city.country}',
-        ),
-        const SizedBox(height: 8),
-        Text('Estimated duration: ${post.durationMinutes} min'),
-        const SizedBox(height: 24),
-        Text('Categories', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        if (details.categories.isEmpty)
-          const Text('No categories available.')
-        else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+        _Cover(urls: [post.coverUrl, city?.imageUrl]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(25, 20, 25, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final category in details.categories)
-                Chip(label: Text(category.name)),
+              Row(
+                children: [
+                  UserAvatar(
+                    username: author,
+                    imageUrl: details.authorAvatarUrl,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          author.isEmpty ? 'Unknown author' : author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySemiBold.copyWith(
+                            color: AppColors.dark,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          meta,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.gray,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _Fact(
+                    icon: Icons.schedule,
+                    label: formatDuration(post.durationMinutes),
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                post.title,
+                style: AppTextStyles.headingXL.copyWith(color: AppColors.dark),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _Fact(
+                    icon: Icons.place_outlined,
+                    label: places.length == 1
+                        ? '1 place'
+                        : '${places.length} places',
+                  ),
+                  for (final category in details.categories)
+                    _CategoryChip(label: category.name),
+                ],
+              ),
+              if (description.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  description,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.dark,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 28),
+              Text(
+                'Route',
+                style: AppTextStyles.heading.copyWith(color: AppColors.dark),
+              ),
+              const SizedBox(height: 16),
+              if (places.isEmpty)
+                Text(
+                  'No places available in this collection.',
+                  style: AppTextStyles.body.copyWith(color: AppColors.gray),
+                )
+              else
+                for (var index = 0; index < places.length; index++)
+                  PostPlaceTile(
+                    entry: places[index],
+                    number: index + 1,
+                    isLast: index == places.length - 1,
+                  ),
+              if (places.isNotEmpty) ...[
+                const SizedBox(height: 32),
+                AppButton(
+                  label: 'Build route',
+                  icon: Icons.navigation_outlined,
+                  size: AppButtonSize.large,
+                  onPressed: () {},
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Opens in',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.gray,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    SvgPicture.asset(
+                      'assets/images/icons/google_maps.svg',
+                      height: 13,
+                      excludeFromSemantics: true,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      'Google Maps',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.gray,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
-        const SizedBox(height: 24),
-        Text('Places', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        if (details.places.isEmpty)
-          const Text('No places available in this collection.')
-        else
-          for (var index = 0; index < details.places.length; index++)
-            PostPlaceTile(entry: details.places[index], number: index + 1),
+        ),
       ],
+    );
+  }
+}
+
+class _Cover extends StatelessWidget {
+  const _Cover({required this.urls});
+
+  final List<String?> urls;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NetworkPhoto(urls: urls),
+          Positioned(
+            left: 6,
+            right: 6,
+            top: 6,
+            child: Row(
+              children: [
+                PhotoOverlayButton(
+                  size: 36,
+                  tooltip: 'Back',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
+                const Spacer(),
+                const SaveCollectionButton(size: 36),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({
+    required this.icon,
+    required this.label,
+    this.color = AppColors.gray,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: AppColors.primary),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: AppTextStyles.small.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Text(
+          label,
+          style: AppTextStyles.caption.copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
     );
   }
 }

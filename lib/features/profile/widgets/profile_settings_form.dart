@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/formatting.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_text_field.dart';
@@ -31,8 +32,9 @@ class ProfileSettingsForm extends StatefulWidget {
 
 class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _usernameController =
-      TextEditingController(text: widget.profile.username);
+  late final _usernameController = TextEditingController(
+    text: widget.profile.username,
+  );
   late final _emailController = TextEditingController(text: widget.email);
   final _passwordController = TextEditingController();
 
@@ -99,8 +101,7 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
   Widget build(BuildContext context) {
     final selection = CitySelectionScope.of(context);
     final city = _city ?? selection.selectedCity;
-    final memberSince =
-        widget.profile.createdAt.toLocal().toString().split(' ').first;
+    final memberSince = formatDate(widget.profile.createdAt);
 
     return Form(
       key: _formKey,

@@ -28,8 +28,8 @@ class PostRepository {
         .from('posts')
         .select(
           'id, title, description, cover_url, duration_minutes, created_at, '
-          'city:cities(id, name, country), '
-          'author:profiles!posts_author_id_fkey(username)',
+          'updated_at, city:cities(id, name, country, image_url), '
+          'author:profiles!posts_author_id_fkey(username, avatar_url)',
         )
         .eq('id', postId)
         .maybeSingle();
@@ -39,7 +39,10 @@ class PostRepository {
       _readRows(
         (offset) async => await _db
             .from('post_places')
-            .select('place_id, position, description, places(name, address)')
+            .select(
+              'id, place_id, position, description, places(name, address), '
+              'post_place_photos(url, position)',
+            )
             .eq('post_id', postId)
             .order('position', ascending: true)
             .order('place_id', ascending: true)
@@ -66,6 +69,11 @@ class PostRepository {
           : City.fromMap(row['city'] as Map<String, dynamic>),
       authorUsername:
           (row['author'] as Map<String, dynamic>?)?['username'] as String?,
+      authorAvatarUrl:
+          (row['author'] as Map<String, dynamic>?)?['avatar_url'] as String?,
+      updatedAt: row['updated_at'] == null
+          ? null
+          : DateTime.parse(row['updated_at'] as String),
       places: places,
       categories: results[1]
           .where((entry) => entry['categories'] != null)

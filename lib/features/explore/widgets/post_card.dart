@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/formatting.dart';
+import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../posts/screens/post_details_screen.dart';
+import '../../posts/widgets/save_collection_button.dart';
 import '../data/city_catalog.dart';
 
 class PostCard extends StatelessWidget {
@@ -25,13 +27,6 @@ class PostCard extends StatelessWidget {
         2 +
         scaler.scale(_authorHeight) +
         4;
-  }
-
-  static String formatDuration(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes ~/ 60;
-    final rest = minutes % 60;
-    return rest == 0 ? '$hours h' : '$hours h $rest min';
   }
 
   @override
@@ -56,12 +51,7 @@ class PostCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _CoverImage(
-                    urls: [
-                      for (final url in [post.coverUrl, fallbackImageUrl])
-                        if (url != null && url.trim().isNotEmpty) url,
-                    ],
-                  ),
+                  NetworkPhoto(urls: [post.coverUrl, fallbackImageUrl]),
                   Positioned(
                     left: 8,
                     right: 0,
@@ -88,20 +78,10 @@ class PostCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Positioned(
+                  const Positioned(
                     right: 2,
                     top: 2,
-                    child: _SaveButton(
-                      onPressed: () => ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Saving collections is not available yet.',
-                            ),
-                          ),
-                        ),
-                    ),
+                    child: SaveCollectionButton(),
                   ),
                 ],
               ),
@@ -124,76 +104,6 @@ class PostCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _CoverImage extends StatelessWidget {
-  const _CoverImage({required this.urls});
-
-  final List<String> urls;
-
-  @override
-  Widget build(BuildContext context) {
-    if (urls.isEmpty) {
-      return const ColoredBox(
-        color: AppColors.lightBlue,
-        child: Icon(Icons.photo_outlined, color: AppColors.primary, size: 32),
-      );
-    }
-    return Image.network(
-      urls.first,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : const ColoredBox(color: AppColors.lightBlue),
-      errorBuilder: (context, error, stackTrace) =>
-          _CoverImage(urls: urls.sublist(1)),
-    );
-  }
-}
-
-class _SaveButton extends StatelessWidget {
-  const _SaveButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.white.withValues(alpha: 0.92),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.18),
-                blurRadius: 6,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: SizedBox.square(
-            dimension: 30,
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/images/icons/bookmark.svg',
-                width: 12,
-                height: 17.6,
-                semanticsLabel: 'Save collection',
-                colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
