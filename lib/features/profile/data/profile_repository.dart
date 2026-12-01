@@ -30,4 +30,11 @@ class ProfileRepository {
         .update({'username': username.trim()})
         .eq('id', user.id);
   }
+
+  Future<void> updateAvatarUrl(String url) async {
+    final user = _db.auth.currentUser;
+    if (user == null) return;
+
+    await _db.from('profiles').update({'avatar_url': url}).eq('id', user.id);
+  }
 }

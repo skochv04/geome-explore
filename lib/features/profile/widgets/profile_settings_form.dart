@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/data/photo_storage.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
@@ -41,8 +42,10 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
   final _passwordController = TextEditingController();
 
   late String _savedUsername = widget.profile.username;
+  late String? _avatarUrl = widget.profile.avatarUrl;
   City? _city;
   bool _saving = false;
+  bool _uploadingPhoto = false;
 
   @override
   void initState() {
@@ -70,6 +73,25 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _changePhoto() async {
+    setState(() => _uploadingPhoto = true);
+    try {
+      final url = await PhotoStorage.instance.pickAndUpload(
+        PhotoBuckets.avatars,
+        maxSize: 512,
+      );
+      if (url == null) return;
+      await ProfileRepository.instance.updateAvatarUrl(url);
+      if (!mounted) return;
+      setState(() => _avatarUrl = url);
+      _showMessage('Photo updated.');
+    } catch (e) {
+      if (mounted) _showMessage(errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
   }
 
   Future<void> _save() async {
@@ -121,9 +143,8 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
           Center(
             child: ProfileAvatar(
               username: _savedUsername,
-              imageUrl: widget.profile.avatarUrl,
-              onEditPhoto: () =>
-                  _showMessage('Photo upload is not available yet.'),
+              imageUrl: _avatarUrl,
+              onEditPhoto: _saving || _uploadingPhoto ? null : _changePhoto,
             ),
           ),
           const SizedBox(height: 10),

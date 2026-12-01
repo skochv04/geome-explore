@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/network_photo.dart';
 import '../data/post_draft.dart';
 
 class DraftStepCard extends StatelessWidget {
@@ -12,12 +13,18 @@ class DraftStepCard extends StatelessWidget {
     required this.step,
     required this.notes,
     required this.onRemove,
+    this.onAddPhotos,
+    this.onRemovePhoto,
+    this.uploadingPhotos = false,
   });
 
   final int index;
   final DraftStep step;
   final TextEditingController notes;
   final VoidCallback onRemove;
+  final VoidCallback? onAddPhotos;
+  final ValueChanged<int>? onRemovePhoto;
+  final bool uploadingPhotos;
 
   @override
   Widget build(BuildContext context) {
@@ -112,8 +119,108 @@ class DraftStepCard extends StatelessWidget {
                   bottomSpacing: 0,
                 ),
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < step.photoUrls.length; i++)
+                    _StepPhoto(
+                      url: step.photoUrls[i],
+                      onRemove: onRemovePhoto == null
+                          ? null
+                          : () => onRemovePhoto!(i),
+                    ),
+                  if (uploadingPhotos)
+                    const _PhotoTile(
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  else if (onAddPhotos != null)
+                    _PhotoTile(
+                      onTap: onAddPhotos,
+                      child: const Icon(
+                        Icons.add_a_photo_outlined,
+                        color: AppColors.primary,
+                        semanticLabel: 'Add photos',
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  static const double size = 64;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.lightBlue,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+class _StepPhoto extends StatelessWidget {
+  const _StepPhoto({required this.url, this.onRemove});
+
+  final String url;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: _PhotoTile.size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            NetworkPhoto(urls: [url]),
+            if (onRemove != null)
+              Positioned(
+                top: 2,
+                right: 2,
+                child: Material(
+                  color: AppColors.white.withValues(alpha: 0.9),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onRemove,
+                    child: const Padding(
+                      padding: EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.close,
+                        size: 14,
+                        color: AppColors.dark,
+                        semanticLabel: 'Remove photo',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

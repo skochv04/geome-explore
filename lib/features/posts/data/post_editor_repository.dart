@@ -5,6 +5,16 @@ import '../../city/data/city_repository.dart';
 import '../../explore/data/city_catalog.dart';
 import 'post_draft.dart';
 
+class PhotosNotSavedException implements Exception {
+  const PhotosNotSavedException(this.postId, this.cause);
+
+  final int postId;
+  final Object cause;
+
+  @override
+  String toString() => 'Collection saved, but its photos were not: $cause';
+}
+
 class PostEditorRepository {
   PostEditorRepository({this.client});
 
@@ -26,7 +36,20 @@ class PostEditorRepository {
         'p_steps': [for (final step in draft.steps) step.toJson()],
       },
     );
-    return id as int;
+    final postId = id as int;
+    try {
+      await _db.rpc(
+        'set_post_photos',
+        params: {
+          'p_post_id': postId,
+          'p_cover_url': draft.coverUrl,
+          'p_step_photos': [for (final step in draft.steps) step.photoUrls],
+        },
+      );
+    } catch (e) {
+      throw PhotosNotSavedException(postId, e);
+    }
+    return postId;
   }
 
   Future<void> delete(int postId) async {

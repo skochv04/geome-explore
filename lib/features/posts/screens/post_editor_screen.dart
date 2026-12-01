@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/data/photo_storage.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
 import '../../../shared/widgets/app_field_label.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/network_photo.dart';
+import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../city/data/city.dart';
 import '../../explore/data/city_catalog.dart';
@@ -74,6 +77,9 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   late Future<(List<City>, List<PostCategory>)> _options = _loadOptions();
   bool _saving = false;
   String? _error;
+  final _uploading = <Object>{};
+
+  static const _maxStepPhotos = 6;
 
   PostEditorRepository get _repository =>
       widget.repository ?? PostEditorRepository.instance;
@@ -125,6 +131,38 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     });
   }
 
+  Future<void> _upload(Object key, Future<void> Function() action) async {
+    setState(() => _uploading.add(key));
+    try {
+      await action();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(errorMessage(e))));
+      }
+    } finally {
+      if (mounted) setState(() => _uploading.remove(key));
+    }
+  }
+
+  void _pickCover() => _upload('cover', () async {
+    final url = await PhotoStorage.instance.pickAndUpload(
+      PhotoBuckets.collections,
+    );
+    if (url != null && mounted) setState(() => _draft.coverUrl = url);
+  });
+
+  void _addStepPhotos(DraftStep step) => _upload(step, () async {
+    final urls = await PhotoStorage.instance.pickManyAndUpload(
+      PhotoBuckets.collections,
+      limit: _maxStepPhotos - step.photoUrls.length,
+    );
+    if (urls.isNotEmpty && mounted) {
+      setState(() => step.photoUrls.addAll(urls));
+    }
+  });
+
   void _reorder(int oldIndex, int newIndex) {
     setState(() {
       _draft.steps.insert(newIndex, _draft.steps.removeAt(oldIndex));
@@ -158,6 +196,12 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     try {
       final id = await _repository.save(_draft);
       if (mounted) Navigator.of(context).pop((postId: id, deleted: false));
+    } on PhotosNotSavedException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage(e.cause))),
+      );
+      Navigator.of(context).pop((postId: e.postId, deleted: false));
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
     } finally {
@@ -325,6 +369,14 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         minLines: 3,
         maxLines: 6,
       ),
+      const AppFieldLabel('Cover photo'),
+      _CoverPicker(
+        url: _draft.coverUrl,
+        uploading: _uploading.contains('cover'),
+        onPick: _saving ? null : _pickCover,
+        onRemove: _saving ? null : () => setState(() => _draft.coverUrl = null),
+      ),
+      const SizedBox(height: 18),
       AppDropdownField<int>(
         label: 'Duration',
         hint: 'How long does it take?',
@@ -360,6 +412,13 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
             step: step,
             notes: _notesFor(step),
             onRemove: () => _removeStep(step),
+            uploadingPhotos: _uploading.contains(step),
+            onAddPhotos:
+                _saving || step.photoUrls.length >= _maxStepPhotos
+                ? null
+                : () => _addStepPhotos(step),
+            onRemovePhoto: (index) =>
+                setState(() => step.photoUrls.removeAt(index)),
           );
         },
       ),
@@ -384,7 +443,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         label: _draft.isNew ? 'Publish' : 'Save changes',
         size: AppButtonSize.large,
         isLoading: _saving,
-        onPressed: _save,
+        onPressed: _uploading.isEmpty ? _save : null,
       ),
       if (!_draft.isNew) ...[
         const SizedBox(height: 8),
@@ -480,6 +539,78 @@ class _CategoryToggle extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CoverPicker extends StatelessWidget {
+  const _CoverPicker({
+    required this.url,
+    required this.uploading,
+    required this.onPick,
+    required this.onRemove,
+  });
+
+  final String? url;
+  final bool uploading;
+  final VoidCallback? onPick;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    if (url == null) {
+      return AppButton(
+        label: 'Add cover photo',
+        icon: Icons.add_photo_alternate_outlined,
+        variant: AppButtonVariant.secondary,
+        isLoading: uploading,
+        onPressed: onPick,
+      );
+    }
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            NetworkPhoto(urls: [url]),
+            if (uploading)
+              const ColoredBox(
+                color: Colors.black26,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Row(
+                children: [
+                  if (onPick != null && !uploading)
+                    PhotoOverlayButton(
+                      tooltip: 'Change cover photo',
+                      onPressed: onPick!,
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
+                    ),
+                  if (onRemove != null && !uploading)
+                    PhotoOverlayButton(
+                      tooltip: 'Remove cover photo',
+                      onPressed: onRemove!,
+                      icon: const Icon(
+                        Icons.close,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
