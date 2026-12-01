@@ -60,20 +60,4 @@ class PostEditorRepository {
         .range(0, 29);
     return rows.map(CityPlace.fromMap).toList();
   }
-
-  Future<List<CityPost>> getMyPosts() async {
-    final user = _db.auth.currentUser;
-    if (user == null) return [];
-    final rows = await _db
-        .from('posts')
-        .select(
-          'id, title, description, cover_url, duration_minutes, created_at, '
-          'author:profiles!posts_author_id_fkey(username, avatar_url), '
-          'city:cities(image_url)',
-        )
-        .eq('author_id', user.id)
-        .order('created_at', ascending: false)
-        .range(0, 199);
-    return rows.map(CityPost.fromMap).toList();
-  }
 }

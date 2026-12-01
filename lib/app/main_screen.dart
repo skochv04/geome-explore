@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../features/auth/data/auth_repository.dart';
 import '../features/city/data/city_selection.dart';
+import '../features/collections/screens/collections_screen.dart';
+import '../features/collections/screens/collections_tab.dart';
 import '../features/city/screens/city_screen.dart';
 import '../features/explore/data/explore_filter.dart';
 import '../features/explore/screens/explore_screen.dart';
@@ -23,6 +25,7 @@ class _MainScreenState extends State<MainScreen> {
   int _exploreRevision = 0;
   int? _filterCityId;
   int _contentRevision = 0;
+  CollectionsTab _collectionsTab = CollectionsTab.mine;
 
   @override
   void initState() {
@@ -49,6 +52,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   static const _createTab = 2;
+  static const _collectionsPage = 2;
   static const _profilePage = 3;
 
   Future<void> _create() async {
@@ -117,14 +121,21 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ),
             if (_selectedIndex == 1) _explore(),
-            if (_selectedIndex == 2)
-              Center(
-                child: Text(
-                  'Saved',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+            if (_selectedIndex == _collectionsPage)
+              CollectionsTabView(
+                key: ValueKey(_contentRevision),
+                initialTab: _collectionsTab,
+                onTabChanged: (tab) => _collectionsTab = tab,
+                onCreate: _create,
+                onExplore: () => setState(() => _selectedIndex = 1),
               ),
-            if (_selectedIndex == 3) const ProfileScreen(),
+            if (_selectedIndex == _profilePage)
+              ProfileScreen(
+                onOpenCollections: () => setState(() {
+                  _collectionsTab = CollectionsTab.mine;
+                  _selectedIndex = _collectionsPage;
+                }),
+              ),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -153,14 +164,11 @@ class _MainScreenState extends State<MainScreen> {
               selectedIcon: Icon(Icons.explore),
               label: 'Explore',
             ),
+            NavigationDestination(icon: _CreateIcon(), label: 'Create'),
             NavigationDestination(
-              icon: Icon(Icons.add_circle, color: AppColors.primary, size: 34),
-              label: 'Create',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_border),
-              selectedIcon: Icon(Icons.bookmark),
-              label: 'Saved',
+              icon: Icon(Icons.collections_bookmark_outlined),
+              selectedIcon: Icon(Icons.collections_bookmark),
+              label: 'Library',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
@@ -170,6 +178,30 @@ class _MainScreenState extends State<MainScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CreateIcon extends StatelessWidget {
+  const _CreateIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 32,
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.18),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: const Icon(Icons.add, color: AppColors.white, size: 22),
     );
   }
 }

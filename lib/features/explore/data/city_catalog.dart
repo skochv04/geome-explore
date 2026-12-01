@@ -39,6 +39,8 @@ class CityPost {
     this.authorName,
     this.authorAvatarUrl,
     this.cityImageUrl,
+    this.cityId,
+    this.cityName,
   });
 
   final int id;
@@ -48,6 +50,8 @@ class CityPost {
   final String? authorName;
   final String? authorAvatarUrl;
   final String? cityImageUrl;
+  final int? cityId;
+  final String? cityName;
   final int durationMinutes;
   final DateTime createdAt;
   final List<int> categoryIds;
@@ -56,6 +60,7 @@ class CityPost {
 
   factory CityPost.fromMap(Map<String, dynamic> map, {int? visibleSaveCount}) {
     final author = map['author'] as Map<String, dynamic>?;
+    final city = map['city'] as Map<String, dynamic>?;
     return CityPost(
       id: map['id'] as int,
       title: map['title'] as String,
@@ -63,8 +68,9 @@ class CityPost {
       coverUrl: map['cover_url'] as String?,
       authorName: author?['username'] as String?,
       authorAvatarUrl: author?['avatar_url'] as String?,
-      cityImageUrl:
-          (map['city'] as Map<String, dynamic>?)?['image_url'] as String?,
+      cityImageUrl: city?['image_url'] as String?,
+      cityId: city?['id'] as int?,
+      cityName: city?['name'] as String?,
       durationMinutes: map['duration_minutes'] as int,
       createdAt: DateTime.parse(map['created_at'] as String),
       categoryIds: (map['post_categories'] as List<dynamic>? ?? [])

@@ -9,7 +9,9 @@ import '../data/profile_repository.dart';
 import '../widgets/profile_settings_form.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.onOpenCollections});
+
+  final VoidCallback? onOpenCollections;
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +19,19 @@ class ProfileScreen extends StatelessWidget {
       stream: AuthRepository.instance.authStateChanges,
       builder: (context, _) {
         if (!AuthRepository.instance.isLoggedIn) return const WelcomeScreen();
-        return _UserView(key: ValueKey(AuthRepository.instance.currentUser!.id));
+        return _UserView(
+          key: ValueKey(AuthRepository.instance.currentUser!.id),
+          onOpenCollections: onOpenCollections,
+        );
       },
     );
   }
 }
 
 class _UserView extends StatefulWidget {
-  const _UserView({super.key});
+  const _UserView({super.key, this.onOpenCollections});
+
+  final VoidCallback? onOpenCollections;
 
   @override
   State<_UserView> createState() => _UserViewState();
@@ -96,6 +103,7 @@ class _UserViewState extends State<_UserView> {
             profile: snapshot.data!,
             email: email,
             onLogOut: _logOut,
+            onOpenCollections: widget.onOpenCollections,
           );
         },
       ),

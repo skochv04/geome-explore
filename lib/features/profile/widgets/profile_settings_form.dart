@@ -10,7 +10,6 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/validators.dart';
 import '../../city/data/city.dart';
 import '../../city/data/city_selection.dart';
-import '../../posts/screens/my_posts_screen.dart';
 import '../data/profile.dart';
 import '../data/profile_repository.dart';
 import 'profile_avatar.dart';
@@ -21,11 +20,13 @@ class ProfileSettingsForm extends StatefulWidget {
     required this.profile,
     required this.email,
     required this.onLogOut,
+    this.onOpenCollections,
   });
 
   final Profile profile;
   final String email;
   final VoidCallback onLogOut;
+  final VoidCallback? onOpenCollections;
 
   @override
   State<ProfileSettingsForm> createState() => _ProfileSettingsFormState();
@@ -132,15 +133,10 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
             style: AppTextStyles.caption.copyWith(color: AppColors.gray),
           ),
           const SizedBox(height: 16),
-          _MyCollectionsTile(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    MyPostsScreen(cityId: selection.selectedCity?.id),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
+          if (widget.onOpenCollections != null) ...[
+            _MyCollectionsTile(onTap: widget.onOpenCollections!),
+            const SizedBox(height: 20),
+          ],
           AppTextField(
             controller: _usernameController,
             label: 'Name',
