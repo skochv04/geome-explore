@@ -10,6 +10,7 @@ import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../data/post_details.dart';
 import 'post_place_tile.dart';
+import 'route_map.dart';
 import 'save_collection_button.dart';
 
 class PostDetailsContent extends StatelessWidget {
@@ -120,6 +121,10 @@ class PostDetailsContent extends StatelessWidget {
                 style: AppTextStyles.heading.copyWith(color: AppColors.dark),
               ),
               const SizedBox(height: 16),
+              if (RouteStop.fromPlaces(places).isNotEmpty) ...[
+                RouteMapPreview(places: places),
+                const SizedBox(height: 20),
+              ],
               if (places.isEmpty)
                 Text(
                   'No places available in this collection.',
