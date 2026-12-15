@@ -54,38 +54,43 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Place')),
       body: SafeArea(
         child: FutureBuilder<PlaceDetails?>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return _withBackButton(
+                const Center(child: CircularProgressIndicator()),
+              );
             }
             if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Could not load this place. Please try again.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      AppButton(label: 'Try again', onPressed: _reload),
-                    ],
+              return _withBackButton(
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Could not load this place. Please try again.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        AppButton(label: 'Try again', onPressed: _reload),
+                      ],
+                    ),
                   ),
                 ),
               );
             }
             final place = snapshot.data;
             if (place == null) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Place not found.'),
+              return _withBackButton(
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Place not found.'),
+                  ),
                 ),
               );
             }
@@ -95,6 +100,17 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
       ),
     );
   }
+
+  Widget _withBackButton(Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Padding(
+        padding: EdgeInsets.fromLTRB(25, 8, 25, 0),
+        child: _BackButton(),
+      ),
+      Expanded(child: child),
+    ],
+  );
 
   Widget _heading(String text) => Padding(
     padding: const EdgeInsets.only(top: 28, bottom: 12),
@@ -111,6 +127,8 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(25, 8, 25, 24),
       children: [
+        const _BackButton(),
+        const SizedBox(height: 4),
         Text(
           place.name,
           style: AppTextStyles.headingXL.copyWith(color: AppColors.dark),
@@ -162,6 +180,26 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             onPostClosed: _reload,
           ),
       ],
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Transform.translate(
+        offset: const Offset(-12, 0),
+        child: IconButton(
+          tooltip: 'Back',
+          color: AppColors.dark,
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
     );
   }
 }
