@@ -6,6 +6,7 @@ import '../../explore/data/explore_filter.dart';
 import '../../explore/widgets/city_catalog_view.dart';
 
 import '../data/city.dart';
+import 'category_carousel.dart';
 import 'recent_collections_carousel.dart';
 
 class CityLanding extends StatefulWidget {
@@ -128,18 +129,11 @@ class _CityLandingState extends State<CityLanding> {
                 if (catalog.categories.isEmpty)
                   const Text('No categories available yet.')
                 else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final category in catalog.categories)
-                        ActionChip(
-                          label: Text(category.name),
-                          onPressed: () => widget.onExplore(
-                            ExploreFilter(categoryId: category.id),
-                          ),
-                        ),
-                    ],
+                  CategoryCarousel(
+                    categories: catalog.categories,
+                    onSelected: (category) => widget.onExplore(
+                      ExploreFilter(categoryId: category.id),
+                    ),
                   ),
                 pagination,
               ],

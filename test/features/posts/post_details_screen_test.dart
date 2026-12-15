@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:geome_explore/app/explore_link.dart';
 import 'package:geome_explore/features/city/data/city.dart';
 import 'package:geome_explore/features/explore/data/city_catalog.dart';
 import 'package:geome_explore/features/explore/widgets/post_card.dart';
@@ -404,5 +405,55 @@ void main() {
     ) as PostDetailsScreen;
     expect(screen.postId, 7);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('category chip opens Explore filtered by the category', (
+    tester,
+  ) async {
+    final withCategory = PostDetails(
+      post: post,
+      categories: const [PostCategory(id: 2, name: 'Food & Culture')],
+      places: const [],
+      city: const City(id: 5, name: 'Kraków', country: 'Poland'),
+    );
+    ExploreRequest? request;
+    void listener() => request = ExploreLink.instance.take();
+    ExploreLink.instance.addListener(listener);
+    addTearDown(() => ExploreLink.instance.removeListener(listener));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PostDetailsScreen(
+                    postId: 7,
+                    currentUserId: () => null,
+                    commentsRepository: _NoComments(),
+                    repository: _Repository((_) async => withCategory),
+                  ),
+                ),
+              ),
+              child: const Text('Home'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.restaurant), findsOneWidget);
+    await tester.ensureVisible(find.text('Food & Culture'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Food & Culture'));
+    await tester.pumpAndSettle();
+
+    expect(request?.filter.categoryId, 2);
+    expect(request?.cityId, 5);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.byType(PostDetailsScreen), findsNothing);
   });
 }

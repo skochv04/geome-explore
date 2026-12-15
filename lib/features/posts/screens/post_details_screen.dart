@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/explore_link.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../explore/data/explore_filter.dart';
 import '../../saved/data/saved_posts_controller.dart';
 import '../data/comments_repository.dart';
 import '../data/post_details.dart';
@@ -44,6 +46,14 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     if (savedAtLoad == null) return base;
     final now = _saved.isSaved(postId) ? 1 : 0;
     return base + now - (savedAtLoad ? 1 : 0);
+  }
+
+  void _exploreCategory(int categoryId, int? cityId) {
+    ExploreLink.instance.open(
+      ExploreFilter(categoryId: categoryId),
+      cityId: cityId,
+    );
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   void _showComments() {
@@ -143,6 +153,8 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 saveCount: _saveCount(details),
                 commentCount: _commentCount,
                 onCommentsTap: _showComments,
+                onCategoryTap: (category) =>
+                    _exploreCategory(category.id, details.city?.id),
                 footer: CommentsSection(
                   key: _commentsKey,
                   postId: details.post.id,

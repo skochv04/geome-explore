@@ -9,6 +9,8 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../explore/data/city_catalog.dart';
+import '../../explore/widgets/category_icon.dart';
 import '../data/google_maps_route.dart';
 import '../data/post_details.dart';
 import 'post_place_tile.dart';
@@ -24,6 +26,7 @@ class PostDetailsContent extends StatelessWidget {
     this.saveCount = 0,
     this.commentCount = 0,
     this.onCommentsTap,
+    this.onCategoryTap,
   });
 
   final PostDetails details;
@@ -32,6 +35,7 @@ class PostDetailsContent extends StatelessWidget {
   final int saveCount;
   final int commentCount;
   final VoidCallback? onCommentsTap;
+  final ValueChanged<PostCategory>? onCategoryTap;
 
   Future<void> _openRoute(BuildContext context, List<PostPlace> places) async {
     final route = GoogleMapsRoute.fromPlaces(places);
@@ -161,7 +165,12 @@ class PostDetailsContent extends StatelessWidget {
                       ),
                     ),
                   for (final category in details.categories)
-                    _CategoryChip(label: category.name),
+                    _CategoryChip(
+                      label: category.name,
+                      onTap: onCategoryTap == null
+                          ? null
+                          : () => onCategoryTap!(category),
+                    ),
                 ],
               ),
               if (description.isNotEmpty) ...[
@@ -349,24 +358,40 @@ class _Fact extends StatelessWidget {
 }
 
 class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.label});
+  const _CategoryChip({required this.label, this.onTap});
 
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    final radius = BorderRadius.circular(16);
+    return Semantics(
+      button: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
         color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text(
-          label,
-          style: AppTextStyles.caption.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(categoryIcon(label), size: 14, color: AppColors.primary),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

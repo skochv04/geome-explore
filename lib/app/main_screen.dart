@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/auth/data/auth_repository.dart';
+import '../features/city/data/city.dart';
 import '../features/city/data/city_selection.dart';
 import '../features/collections/screens/collections_screen.dart';
 import '../features/collections/screens/collections_tab.dart';
@@ -10,6 +11,7 @@ import '../features/explore/screens/explore_screen.dart';
 import '../features/posts/screens/post_editor_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
 import '../features/saved/data/saved_posts_controller.dart';
+import 'explore_link.dart';
 import 'theme/app_colors.dart';
 
 class MainScreen extends StatefulWidget {
@@ -34,6 +36,26 @@ class _MainScreenState extends State<MainScreen> {
     _citySelection.addListener(_onCityChanged);
     _citySelection.restore();
     SavedPostsController.instance.start();
+    ExploreLink.instance.addListener(_onExploreRequest);
+  }
+
+  Future<void> _onExploreRequest() async {
+    final request = ExploreLink.instance.take();
+    if (request == null) return;
+    final cityId = request.cityId;
+    if (cityId != null && cityId != _citySelection.selectedCity?.id) {
+      City? city;
+      for (final item in _citySelection.cities) {
+        if (item.id == cityId) city = item;
+      }
+      if (city != null) {
+        try {
+          await _citySelection.select(city);
+        } catch (_) {}
+        if (!mounted) return;
+      }
+    }
+    _openExplore(request.filter);
   }
 
   void _onCityChanged() {
@@ -48,6 +70,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    ExploreLink.instance.removeListener(_onExploreRequest);
     _citySelection.removeListener(_onCityChanged);
     _citySelection.dispose();
     super.dispose();
