@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -8,6 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../data/google_maps_route.dart';
 import '../data/post_details.dart';
 import 'post_place_tile.dart';
 import 'route_map.dart';
@@ -18,6 +20,31 @@ class PostDetailsContent extends StatelessWidget {
 
   final PostDetails details;
   final VoidCallback? onEdit;
+
+  Future<void> _openRoute(BuildContext context, List<PostPlace> places) async {
+    final route = GoogleMapsRoute.fromPlaces(places);
+    if (route == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await launchUrl(
+      route.uri,
+      mode: LaunchMode.externalApplication,
+    );
+    messenger.hideCurrentSnackBar();
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not open Google Maps.')),
+      );
+    } else if (route.truncated) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Google Maps supports up to ${GoogleMapsRoute.maxStops} stops, '
+            'so the route includes the first ${GoogleMapsRoute.maxStops}.',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +170,7 @@ class PostDetailsContent extends StatelessWidget {
                   label: 'Build route',
                   icon: Icons.navigation_outlined,
                   size: AppButtonSize.large,
-                  onPressed: () {},
+                  onPressed: () => _openRoute(context, places),
                 ),
                 const SizedBox(height: 8),
                 Row(

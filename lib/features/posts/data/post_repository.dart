@@ -41,7 +41,7 @@ class PostRepository {
             .from('post_places')
             .select(
               'id, place_id, position, description, '
-              'places(name, address, latitude, longitude), '
+              'places(name, address, latitude, longitude, google_place_id), '
               'post_place_photos(url, position)',
             )
             .eq('post_id', postId)

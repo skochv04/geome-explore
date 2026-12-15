@@ -14,25 +14,38 @@ class RouteStop {
     required this.number,
     required this.entry,
     required this.point,
+    this.shift = 0,
   });
+
+  static const double _closeMeters = 100;
+  static const double _shiftStep = 16;
 
   final int number;
   final PostPlace entry;
   final LatLng point;
+  final double shift;
 
-  static List<RouteStop> fromPlaces(List<PostPlace> places) => [
-    for (var index = 0; index < places.length; index++)
-      if (places[index].place?.latitude != null &&
-          places[index].place?.longitude != null)
+  static List<RouteStop> fromPlaces(List<PostPlace> places) {
+    const distance = Distance();
+    final stops = <RouteStop>[];
+    for (var index = 0; index < places.length; index++) {
+      final place = places[index].place;
+      if (place?.latitude == null || place?.longitude == null) continue;
+      final point = LatLng(place!.latitude!, place.longitude!);
+      final close = stops
+          .where((stop) => distance.distance(stop.point, point) < _closeMeters)
+          .length;
+      stops.add(
         RouteStop(
           number: index + 1,
           entry: places[index],
-          point: LatLng(
-            places[index].place!.latitude!,
-            places[index].place!.longitude!,
-          ),
+          point: point,
+          shift: close * _shiftStep,
         ),
-  ];
+      );
+    }
+    return stops;
+  }
 }
 
 class RouteMapPreview extends StatelessWidget {
@@ -170,6 +183,8 @@ class _RouteMap extends StatelessWidget {
   final ValueChanged<RouteStop>? onStopTap;
   final VoidCallback? onMapTap;
 
+  static const double _markerSize = 26;
+
   static final _copyright = Uri.parse(
     'https://www.openstreetmap.org/copyright',
   );
@@ -218,12 +233,18 @@ class _RouteMap extends StatelessWidget {
             for (final stop in stops)
               Marker(
                 point: stop.point,
-                width: 26,
-                height: 26,
-                child: _StopMarker(
-                  number: stop.number,
-                  selected: identical(stop, selected),
-                  onTap: onStopTap == null ? null : () => onStopTap!(stop),
+                width: _markerSize + 2 * stop.shift,
+                height: _markerSize,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SizedBox.square(
+                    dimension: _markerSize,
+                    child: _StopMarker(
+                      number: stop.number,
+                      selected: identical(stop, selected),
+                      onTap: onStopTap == null ? null : () => onStopTap!(stop),
+                    ),
+                  ),
                 ),
               ),
           ],

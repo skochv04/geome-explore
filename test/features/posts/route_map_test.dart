@@ -46,6 +46,16 @@ void main() {
     expect(stops.first.point.latitude, 50.0617);
   });
 
+  test('pins of places standing close together are shifted apart', () {
+    final stops = RouteStop.fromPlaces([
+      _step(1, 'Rynek', lat: 50.06190, lng: 19.93676),
+      _step(2, 'Sukiennice', lat: 50.06171, lng: 19.93735),
+      _step(3, 'Wawel', lat: 50.05411, lng: 19.93542),
+    ]);
+
+    expect(stops.map((stop) => stop.shift), [0, 16, 0]);
+  });
+
   testWidgets('preview shows numbered pins and a note about missing places', (
     tester,
   ) async {
