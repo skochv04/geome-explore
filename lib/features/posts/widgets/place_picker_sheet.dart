@@ -102,7 +102,12 @@ class _PlacePickerSheetState extends State<PlacePickerSheet> {
         maxHeight: MediaQuery.sizeOf(context).height * 0.85,
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(25, 12, 25, 24),
+        padding: EdgeInsets.fromLTRB(
+          25,
+          12,
+          25,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

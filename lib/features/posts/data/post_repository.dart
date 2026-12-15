@@ -28,7 +28,8 @@ class PostRepository {
         .from('posts')
         .select(
           'id, author_id, title, description, cover_url, duration_minutes, '
-          'created_at, updated_at, city:cities(id, name, country, image_url), '
+          'created_at, updated_at, save_count, '
+          'city:cities(id, name, country, image_url), '
           'author:profiles!posts_author_id_fkey(username, avatar_url)',
         )
         .eq('id', postId)

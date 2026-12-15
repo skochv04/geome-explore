@@ -5,6 +5,19 @@ String formatDuration(int minutes) {
   return rest == 0 ? '$hours h' : '$hours h $rest min';
 }
 
+String formatCount(int count) {
+  String short(double value, String suffix) {
+    final text = value >= 10
+        ? value.floor().toString()
+        : value.toStringAsFixed(1).replaceAll('.0', '');
+    return '$text$suffix';
+  }
+
+  if (count < 1000) return '$count';
+  if (count < 1000000) return short(count / 1000, 'K');
+  return short(count / 1000000, 'M');
+}
+
 String formatDate(DateTime date) {
   final local = date.toLocal();
   String two(int value) => value.toString().padLeft(2, '0');

@@ -32,6 +32,14 @@ void main() {
     expect(formatDuration(150), '2 h 30 min');
   });
 
+  test('formats counts', () {
+    expect(formatCount(7), '7');
+    expect(formatCount(999), '999');
+    expect(formatCount(1234), '1.2K');
+    expect(formatCount(12500), '12K');
+    expect(formatCount(2300000), '2.3M');
+  });
+
   testWidgets('shows title, duration and author', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

@@ -22,7 +22,12 @@ class CityScreen extends StatelessWidget {
       builder: (sheetContext) => FractionallySizedBox(
         heightFactor: 0.85,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            24 + MediaQuery.paddingOf(sheetContext).bottom,
+          ),
           child: CityPicker(
             cities: selection.cities,
             selectedId: selection.selectedCity?.id,

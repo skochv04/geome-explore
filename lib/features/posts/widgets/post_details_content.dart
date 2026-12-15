@@ -16,10 +16,22 @@ import 'route_map.dart';
 import 'save_collection_button.dart';
 
 class PostDetailsContent extends StatelessWidget {
-  const PostDetailsContent({super.key, required this.details, this.onEdit});
+  const PostDetailsContent({
+    super.key,
+    required this.details,
+    this.onEdit,
+    this.footer,
+    this.saveCount = 0,
+    this.commentCount = 0,
+    this.onCommentsTap,
+  });
 
   final PostDetails details;
   final VoidCallback? onEdit;
+  final Widget? footer;
+  final int saveCount;
+  final int commentCount;
+  final VoidCallback? onCommentsTap;
 
   Future<void> _openRoute(BuildContext context, List<PostPlace> places) async {
     final route = GoogleMapsRoute.fromPlaces(places);
@@ -65,6 +77,7 @@ class PostDetailsContent extends StatelessWidget {
         _Cover(
           postId: post.id,
           urls: [post.coverUrl, city?.imageUrl],
+          saveCount: saveCount,
           onEdit: onEdit,
         ),
         Padding(
@@ -128,6 +141,25 @@ class PostDetailsContent extends StatelessWidget {
                         ? '1 place'
                         : '${places.length} places',
                   ),
+                  if (commentCount > 0)
+                    Semantics(
+                      button: true,
+                      label: commentCount == 1
+                          ? '1 comment'
+                          : '$commentCount comments',
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onCommentsTap,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: _Fact(
+                            icon: Icons.chat_bubble_outline,
+                            label: '$commentCount',
+                          ),
+                        ),
+                      ),
+                    ),
                   for (final category in details.categories)
                     _CategoryChip(label: category.name),
                 ],
@@ -199,6 +231,7 @@ class PostDetailsContent extends StatelessWidget {
                   ],
                 ),
               ],
+              if (footer != null) ...[const SizedBox(height: 36), footer!],
             ],
           ),
         ),
@@ -208,10 +241,16 @@ class PostDetailsContent extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.postId, required this.urls, this.onEdit});
+  const _Cover({
+    required this.postId,
+    required this.urls,
+    required this.saveCount,
+    this.onEdit,
+  });
 
   final int postId;
   final List<String?> urls;
+  final int saveCount;
   final VoidCallback? onEdit;
 
   @override
@@ -239,6 +278,20 @@ class _Cover extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+                if (onEdit != null && saveCount > 0)
+                  PhotoOverlayButton(
+                    size: 36,
+                    tooltip: saveCount == 1
+                        ? 'Saved by 1 person'
+                        : 'Saved by $saveCount people',
+                    onPressed: null,
+                    label: formatCount(saveCount),
+                    icon: const Icon(
+                      Icons.bookmark,
+                      color: AppColors.primary,
+                      size: 18,
+                    ),
+                  ),
                 if (onEdit != null)
                   PhotoOverlayButton(
                     size: 36,
@@ -251,7 +304,11 @@ class _Cover extends StatelessWidget {
                     ),
                   )
                 else
-                  SaveCollectionButton(postId: postId, size: 36),
+                  SaveCollectionButton(
+                    postId: postId,
+                    size: 36,
+                    count: saveCount,
+                  ),
               ],
             ),
           ),

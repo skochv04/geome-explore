@@ -223,7 +223,7 @@ lib/
 
 ## 7. Model bazy danych
 
-Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje dziewięć tabel aplikacyjnych:
+Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje dziesięć tabel aplikacyjnych:
 
 
 - `profiles` – podstawowe dane profili użytkowników; uwierzytelnianie będzie obsługiwane przez Supabase Auth.
@@ -235,6 +235,7 @@ Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Sup
 - `categories` – dostępne kategorie kolekcji.
 - `post_categories` – powiązania kolekcji z kategoriami (relacja wiele do wielu).
 - `saved_posts` – kolekcje zapisane przez użytkowników.
+- `post_comments` – komentarze użytkowników pod kolekcjami.
 
 W bazie danych i w kodzie kolekcja nazywana jest postem (`post`). Tabela `post_places` pozwala umieszczać to samo miejsce w różnych kolekcjach, zachowując osobną kolejność i opis. Popularność kolekcji będzie ustalana na podstawie liczby zapisów w `saved_posts`, bez osobnego systemu rekomendacji.
 

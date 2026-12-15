@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../saved/data/saved_posts_controller.dart';
+import '../data/comments_repository.dart';
 import '../data/post_details.dart';
 import '../data/post_draft.dart';
 import '../data/post_repository.dart';
+import '../widgets/comments_section.dart';
 import '../widgets/post_details_content.dart';
 import 'post_editor_screen.dart';
 
@@ -13,11 +16,13 @@ class PostDetailsScreen extends StatefulWidget {
     super.key,
     required this.postId,
     this.repository,
+    this.commentsRepository,
     this.currentUserId,
   });
 
   final int postId;
   final PostRepository? repository;
+  final CommentsRepository? commentsRepository;
   final String? Function()? currentUserId;
 
   @override
@@ -26,6 +31,30 @@ class PostDetailsScreen extends StatefulWidget {
 
 class _PostDetailsScreenState extends State<PostDetailsScreen> {
   late Future<PostDetails?> _future = _load();
+  final _commentsKey = GlobalKey();
+  final _saved = SavedPostsController.instance;
+  int _commentCount = 0;
+  bool? _savedAtLoad;
+
+  int _saveCount(PostDetails details) {
+    final base = details.post.visibleSaveCount ?? 0;
+    final postId = details.post.id;
+    if (_saved.isLoaded) _savedAtLoad ??= _saved.isSaved(postId);
+    final savedAtLoad = _savedAtLoad;
+    if (savedAtLoad == null) return base;
+    final now = _saved.isSaved(postId) ? 1 : 0;
+    return base + now - (savedAtLoad ? 1 : 0);
+  }
+
+  void _showComments() {
+    final target = _commentsKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+  }
 
   Future<PostDetails?> _load() => (widget.repository ?? PostRepository.instance)
       .getPostDetails(widget.postId);
@@ -52,7 +81,10 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
       Navigator.of(context).pop();
       return;
     }
-    setState(() => _future = _load());
+    setState(() {
+      _savedAtLoad = null;
+      _future = _load();
+    });
   }
 
   Widget _message(Widget child) => Scaffold(
@@ -103,10 +135,23 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
         final canEdit = authorId != null && authorId == _readCurrentUserId();
         return Scaffold(
           body: SafeArea(
-            bottom: false,
-            child: PostDetailsContent(
-              details: details,
-              onEdit: canEdit ? () => _edit(details) : null,
+            child: ListenableBuilder(
+              listenable: _saved,
+              builder: (context, _) => PostDetailsContent(
+                details: details,
+                onEdit: canEdit ? () => _edit(details) : null,
+                saveCount: _saveCount(details),
+                commentCount: _commentCount,
+                onCommentsTap: _showComments,
+                footer: CommentsSection(
+                  key: _commentsKey,
+                  postId: details.post.id,
+                  currentUserId: _readCurrentUserId,
+                  repository: widget.commentsRepository,
+                  onCountChanged: (count) =>
+                      setState(() => _commentCount = count),
+                ),
+              ),
             ),
           ),
         );

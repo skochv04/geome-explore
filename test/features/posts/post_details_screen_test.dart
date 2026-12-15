@@ -6,11 +6,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geome_explore/features/city/data/city.dart';
 import 'package:geome_explore/features/explore/data/city_catalog.dart';
 import 'package:geome_explore/features/explore/widgets/post_card.dart';
+import 'package:geome_explore/features/posts/data/comments_repository.dart';
+import 'package:geome_explore/features/posts/data/post_comment.dart';
 import 'package:geome_explore/features/posts/data/post_details.dart';
 import 'package:geome_explore/features/posts/data/post_repository.dart';
 import 'package:geome_explore/features/posts/screens/post_details_screen.dart';
 import 'package:geome_explore/shared/widgets/network_photo.dart';
 import 'package:geome_explore/shared/widgets/photo_gallery_screen.dart';
+
+class _NoComments extends CommentsRepository {
+  @override
+  Future<List<PostComment>> getComments(int postId) async => [];
+}
+
+class _SomeComments extends CommentsRepository {
+  @override
+  Future<List<PostComment>> getComments(int postId) async => [
+    for (var i = 1; i <= 2; i++)
+      PostComment(
+        id: i,
+        authorId: 'u$i',
+        authorName: 'user$i',
+        content: 'Comment $i',
+        createdAt: DateTime(2026),
+      ),
+  ];
+}
 
 class _Repository extends PostRepository {
   _Repository(this.load);
@@ -50,6 +71,8 @@ void main() {
       MaterialApp(
         home: PostDetailsScreen(
           postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
           repository: _Repository((_) => result.future),
         ),
       ),
@@ -106,6 +129,8 @@ void main() {
       MaterialApp(
         home: PostDetailsScreen(
           postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
           repository: _Repository((_) async => rich),
         ),
       ),
@@ -158,6 +183,8 @@ void main() {
       MaterialApp(
         home: PostDetailsScreen(
           postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
           repository: _Repository((_) async => withPhotos),
         ),
       ),
@@ -192,6 +219,7 @@ void main() {
           home: PostDetailsScreen(
             key: ValueKey(userId),
             postId: 7,
+            commentsRepository: _NoComments(),
             repository: _Repository((_) async => own),
             currentUserId: () => userId,
           ),
@@ -206,12 +234,129 @@ void main() {
     }
   });
 
+  testWidgets('comment area stays above the system navigation bar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390 * 3, 866 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(bottom: 48 * 3);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48 * 3);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
+          repository: _Repository(
+            (_) async => PostDetails(
+              post: post,
+              categories: const [],
+              places: [
+                for (var i = 1; i <= 8; i++)
+                  PostPlace(
+                    placeId: i,
+                    position: i,
+                    place: CityPlace(name: 'Place $i'),
+                    description: 'A longer note about place $i. ' * 4,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Log in to comment'), 300);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.text('Log in to comment'));
+    expect(button.bottom, lessThanOrEqualTo(866 - 48));
+  });
+
+  testWidgets('shows save and comment counts, hiding zeros', (tester) async {
+    final popular = PostDetails(
+      post: CityPost(
+        id: 7,
+        title: 'Collection title',
+        durationMinutes: 60,
+        createdAt: DateTime(2026),
+        categoryIds: const [],
+        placeNames: const [],
+        visibleSaveCount: 12,
+      ),
+      categories: const [],
+      places: const [],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _SomeComments(),
+          repository: _Repository((_) async => popular),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Save collection'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          key: const ValueKey('own'),
+          postId: 7,
+          currentUserId: () => 'user-1',
+          commentsRepository: _NoComments(),
+          repository: _Repository(
+            (_) async => PostDetails(
+              post: popular.post,
+              categories: const [],
+              places: const [],
+              authorId: 'user-1',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Saved by 12 people'), findsOneWidget);
+    expect(find.byTooltip('Edit'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PostDetailsScreen(
+          key: const ValueKey('empty'),
+          postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
+          repository: _Repository((_) async => details),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0'), findsNothing);
+    expect(find.bySemanticsLabel('Save collection'), findsOneWidget);
+    expect(find.byIcon(Icons.chat_bubble_outline), findsNothing);
+  });
+
   testWidgets('failed loading can be retried', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: PostDetailsScreen(
           postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
           repository: _Repository((_) async {
             if (calls++ == 0) throw StateError('Offline');
             return details;
@@ -232,6 +377,8 @@ void main() {
       MaterialApp(
         home: PostDetailsScreen(
           postId: 7,
+          currentUserId: () => null,
+          commentsRepository: _NoComments(),
           repository: _Repository((_) async => null),
         ),
       ),

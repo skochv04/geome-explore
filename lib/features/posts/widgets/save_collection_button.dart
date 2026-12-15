@@ -2,15 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../shared/formatting.dart';
 import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../saved/data/saved_posts_controller.dart';
 import '../../saved/widgets/save_post_button.dart';
 
 class SaveCollectionButton extends StatelessWidget {
-  const SaveCollectionButton({super.key, required this.postId, this.size = 30});
+  const SaveCollectionButton({
+    super.key,
+    required this.postId,
+    this.size = 30,
+    this.count = 0,
+  });
 
   final int postId;
   final double size;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +29,7 @@ class SaveCollectionButton extends StatelessWidget {
         final saved = controller.isSaved(postId);
         return PhotoOverlayButton(
           size: size,
+          label: count > 0 ? formatCount(count) : null,
           onPressed: () => toggleSavedPost(context, postId),
           icon: saved
               ? Icon(
