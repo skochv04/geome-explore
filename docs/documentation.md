@@ -179,7 +179,9 @@ Konto nie jest wymagane do przeglądania publicznej zawartości. Logowanie jest 
 
 - Przeglądanie komentarzy pod kolekcjami.
 - Dodawanie komentarzy przez zalogowanych użytkowników.
-- Usuwanie własnych komentarzy.
+- Odpowiadanie na komentarze, z odpowiedziami zgrupowanymi pod komentarzem.
+- Reagowanie na komentarze polubieniem.
+- Edytowanie i usuwanie własnych komentarzy.
 
 ### 5.3. Nawigacja aplikacji
 
@@ -223,7 +225,7 @@ lib/
 
 ## 7. Model bazy danych
 
-Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje dziesięć tabel aplikacyjnych:
+Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Supabase**. Obejmuje jedenaście tabel aplikacyjnych:
 
 
 - `profiles` – podstawowe dane profili użytkowników; uwierzytelnianie będzie obsługiwane przez Supabase Auth.
@@ -235,7 +237,8 @@ Model danych został utworzony w bazie **PostgreSQL** udostępnianej przez **Sup
 - `categories` – dostępne kategorie kolekcji.
 - `post_categories` – powiązania kolekcji z kategoriami (relacja wiele do wielu).
 - `saved_posts` – kolekcje zapisane przez użytkowników.
-- `post_comments` – komentarze użytkowników pod kolekcjami.
+- `post_comments` – komentarze użytkowników pod kolekcjami oraz odpowiedzi na nie.
+- `post_comment_likes` – polubienia komentarzy.
 
 W bazie danych i w kodzie kolekcja nazywana jest postem (`post`). Tabela `post_places` pozwala umieszczać to samo miejsce w różnych kolekcjach, zachowując osobną kolejność i opis. Popularność kolekcji będzie ustalana na podstawie liczby zapisów w `saved_posts`, bez osobnego systemu rekomendacji.
 

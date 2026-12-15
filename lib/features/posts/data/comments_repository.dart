@@ -8,8 +8,10 @@ class CommentsRepository {
   static final CommentsRepository instance = CommentsRepository();
   static const maxLength = 1000;
   static const _columns =
-      'id, author_id, content, created_at, updated_at, '
-      'author:profiles!post_comments_author_id_fkey(username, avatar_url)';
+      'id, author_id, content, created_at, updated_at, parent_id, '
+      'reply_to_author_id, like_count, liked_by_me, '
+      'author:profiles!post_comments_author_id_fkey(username, avatar_url), '
+      'reply_to:profiles!post_comments_reply_to_author_id_fkey(username)';
 
   final SupabaseClient? client;
 
@@ -26,10 +28,20 @@ class CommentsRepository {
     return rows.map(PostComment.fromMap).toList();
   }
 
-  Future<PostComment> addComment(int postId, String content) async {
+  Future<PostComment> addComment(
+    int postId,
+    String content, {
+    int? parentId,
+    String? replyToAuthorId,
+  }) async {
     final row = await _db
         .from('post_comments')
-        .insert({'post_id': postId, 'content': content.trim()})
+        .insert({
+          'post_id': postId,
+          'content': content.trim(),
+          'parent_id': ?parentId,
+          'reply_to_author_id': ?replyToAuthorId,
+        })
         .select(_columns)
         .single();
     return PostComment.fromMap(row);
@@ -47,5 +59,21 @@ class CommentsRepository {
 
   Future<void> deleteComment(int commentId) async {
     await _db.from('post_comments').delete().eq('id', commentId);
+  }
+
+  Future<void> setLiked(int commentId, bool liked) async {
+    final likes = _db.from('post_comment_likes');
+    if (liked) {
+      try {
+        await likes.insert({'comment_id': commentId});
+      } on PostgrestException catch (e) {
+        if (e.code != '23505') rethrow;
+      }
+    } else {
+      await likes
+          .delete()
+          .eq('comment_id', commentId)
+          .eq('user_id', _db.auth.currentUser!.id);
+    }
   }
 }

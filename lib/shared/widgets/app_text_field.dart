@@ -8,6 +8,7 @@ class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     required this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.validator,
@@ -25,6 +26,7 @@ class AppTextField extends StatefulWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String? label;
   final String? hint;
   final String? Function(String?)? validator;
@@ -58,6 +60,7 @@ class _AppTextFieldState extends State<AppTextField> {
           if (widget.label != null) AppFieldLabel(widget.label!),
           TextFormField(
             controller: widget.controller,
+            focusNode: widget.focusNode,
             validator: widget.validator,
             enabled: widget.enabled,
             obscureText: _obscured,
