@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../explore/data/city_catalog.dart';
 import 'place_details.dart';
+import 'place_tip.dart';
 
 class PlaceRepository {
   PlaceRepository({this.client});
@@ -39,7 +40,11 @@ class PlaceRepository {
           .range(0, _limit - 1),
       _db
           .from('post_places')
-          .select('id, post_place_photos(url, position)')
+          .select(
+            'id, description, post_place_photos(url, position), '
+            'post:posts!inner(id, title, author_id, '
+            'author:profiles!posts_author_id_fkey(username, avatar_url))',
+          )
           .eq('place_id', placeId)
           .order('id', ascending: false)
           .range(0, _limit - 1),
@@ -58,6 +63,10 @@ class PlaceRepository {
       place,
       collections: results[0].map(CityPost.fromMap).toList(),
       photoUrls: photoUrls,
+      tips: [
+        for (final step in results[1])
+          if (PlaceTip.fromStepRow(step) case final tip?) tip,
+      ],
     );
   }
 }

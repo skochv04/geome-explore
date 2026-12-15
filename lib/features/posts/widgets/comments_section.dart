@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/screens/login_screen.dart';
+import '../../users/screens/user_profile_screen.dart';
 import '../data/comments_repository.dart';
 import '../data/post_comment.dart';
 
@@ -544,10 +545,13 @@ class _CommentTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UserAvatar(
-            username: name,
-            imageUrl: comment.authorAvatarUrl,
-            size: comment.isReply ? 26 : 34,
+          GestureDetector(
+            onTap: () => UserProfileScreen.open(context, comment.authorId),
+            child: UserAvatar(
+              username: name,
+              imageUrl: comment.authorAvatarUrl,
+              size: comment.isReply ? 26 : 34,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -557,25 +561,29 @@ class _CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: _displayName(name),
-                              style: AppTextStyles.bodySemiBold.copyWith(
-                                color: AppColors.dark,
+                      child: GestureDetector(
+                        onTap: () =>
+                            UserProfileScreen.open(context, comment.authorId),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: _displayName(name),
+                                style: AppTextStyles.bodySemiBold.copyWith(
+                                  color: AppColors.dark,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: '  $time',
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.gray,
+                              TextSpan(
+                                text: '  $time',
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.gray,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isOwn && !editing)
@@ -585,10 +593,7 @@ class _CommentTile extends StatelessWidget {
                           tooltip: 'Comment options',
                           padding: EdgeInsets.zero,
                           iconSize: 18,
-                          icon: const Icon(
-                            Icons.more_vert,
-                            color: AppColors.gray,
-                          ),
+                          icon: Icon(Icons.more_vert, color: AppColors.gray),
                           onSelected: (action) => switch (action) {
                             _CommentAction.edit => onEdit(),
                             _CommentAction.delete => onDelete(),

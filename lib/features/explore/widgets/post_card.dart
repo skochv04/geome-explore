@@ -8,6 +8,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../posts/screens/post_details_screen.dart';
 import '../../posts/widgets/save_collection_button.dart';
+import '../../users/screens/user_profile_screen.dart';
 import '../data/city_catalog.dart';
 
 class PostCard extends StatelessWidget {
@@ -39,6 +40,12 @@ class PostCard extends StatelessWidget {
   bool get _isOwn =>
       post.authorId != null &&
       post.authorId == AuthRepository.instance.currentUser?.id;
+
+  VoidCallback? _openAuthor(BuildContext context) {
+    final authorId = post.authorId;
+    if (authorId == null) return null;
+    return () => UserProfileScreen.open(context, authorId);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,11 +85,14 @@ class PostCard extends StatelessWidget {
                     child: Row(
                       children: [
                         if (author != null) ...[
-                          UserAvatar(
-                            username: author,
-                            imageUrl: post.authorAvatarUrl,
-                            size: 26,
-                            borderColor: AppColors.white,
+                          GestureDetector(
+                            onTap: _openAuthor(context),
+                            child: UserAvatar(
+                              username: author,
+                              imageUrl: post.authorAvatarUrl,
+                              size: 26,
+                              borderColor: AppColors.white,
+                            ),
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -116,11 +126,14 @@ class PostCard extends StatelessWidget {
           ),
           if (author != null) ...[
             const SizedBox(height: 2),
-            Text(
-              author,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.caption.copyWith(color: AppColors.gray),
+            GestureDetector(
+              onTap: _openAuthor(context),
+              child: Text(
+                author,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.caption.copyWith(color: AppColors.gray),
+              ),
             ),
           ],
         ],

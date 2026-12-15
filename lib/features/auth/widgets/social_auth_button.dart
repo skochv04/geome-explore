@@ -45,7 +45,7 @@ class SocialAuthButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           foregroundColor: AppColors.gray,
-          side: const BorderSide(color: AppColors.lightGray),
+          side: BorderSide(color: AppColors.lightGray),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),

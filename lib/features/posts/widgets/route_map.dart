@@ -313,7 +313,7 @@ class _StopCard extends StatelessWidget {
     final place = stop.entry.place;
     final address = place?.address?.trim() ?? '';
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       elevation: 4,
       shadowColor: Colors.black.withValues(alpha: 0.2),
       borderRadius: BorderRadius.circular(16),
@@ -363,7 +363,7 @@ class _StopCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.gray),
+              Icon(Icons.chevron_right, color: AppColors.gray),
             ],
           ),
         ),

@@ -170,7 +170,7 @@ class _CityLandingState extends State<CityLanding> {
             child: AnimatedOpacity(
               opacity: _pastPhoto ? 1 : 0,
               duration: const Duration(milliseconds: 150),
-              child: const ColoredBox(color: AppColors.background),
+              child: ColoredBox(color: AppColors.background),
             ),
           ),
         ),

@@ -27,7 +27,7 @@ class AuthFormLayout extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Transform.translate(
                 offset: const Offset(-12, 0),
-                child: const BackButton(color: AppColors.dark),
+                child: BackButton(color: AppColors.dark),
               ),
             ),
             const SizedBox(height: 8),

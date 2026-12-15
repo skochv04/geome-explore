@@ -33,7 +33,7 @@ class DraftStepCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.lightGray),
         ),
@@ -97,7 +97,7 @@ class DraftStepCard extends StatelessWidget {
                   ),
                   ReorderableDragStartListener(
                     index: index,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(8),
                       child: Icon(
                         Icons.drag_indicator,
@@ -208,7 +208,7 @@ class _StepPhoto extends StatelessWidget {
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: onRemove,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(2),
                       child: Icon(
                         Icons.close,

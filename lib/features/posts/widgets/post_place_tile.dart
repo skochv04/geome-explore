@@ -34,7 +34,7 @@ class PostPlaceTile extends StatelessWidget {
             left: _rail / 2 - 1,
             top: _rail + 4,
             bottom: 4,
-            child: const SizedBox(
+            child: SizedBox(
               width: 2,
               child: ColoredBox(color: AppColors.lightBlue),
             ),
@@ -63,7 +63,7 @@ class PostPlaceTile extends StatelessWidget {
                         ),
                       ),
                       if (place != null)
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
                           size: 18,
                           color: AppColors.gray,
@@ -77,11 +77,7 @@ class PostPlaceTile extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.place_outlined,
-                      size: 14,
-                      color: AppColors.gray,
-                    ),
+                    Icon(Icons.place_outlined, size: 14, color: AppColors.gray),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(

@@ -201,7 +201,7 @@ class _CompactPostTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.lightGray),
+            Icon(Icons.chevron_right, color: AppColors.lightGray),
           ],
         ),
       ),

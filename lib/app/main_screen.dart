@@ -176,7 +176,7 @@ class _MainScreenState extends State<MainScreen> {
               () => _selectedIndex = index < _createTab ? index : index - 1,
             );
           },
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.surface,
           indicatorColor: AppColors.lightBlue,
           destinations: const [
             NavigationDestination(

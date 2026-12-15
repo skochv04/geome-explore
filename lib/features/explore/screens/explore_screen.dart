@@ -28,13 +28,6 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  static const _durations = {
-    0: 'Any',
-    120: 'Up to 2 h',
-    300: 'Up to 5 h',
-    1440: 'Full day',
-  };
-
   late final _search = TextEditingController(text: widget.initialFilter.query);
   late ExploreFilter _filter = widget.initialFilter;
 
@@ -95,8 +88,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     child: AppDropdownField<int>(
                       label: 'Duration',
                       value: _filter.maxDuration ?? 0,
-                      items: _durations.keys.toList(),
-                      itemLabel: (minutes) => _durations[minutes]!,
+                      items: ExploreFilter.durationOptions.keys.toList(),
+                      itemLabel: (minutes) =>
+                          ExploreFilter.durationOptions[minutes]!,
                       onChanged: (value) => _update(
                         ExploreFilter(
                           query: _filter.query,
@@ -200,10 +194,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           : Text(place.address!),
                       trailing: place.id == null
                           ? null
-                          : const Icon(
-                              Icons.chevron_right,
-                              color: AppColors.gray,
-                            ),
+                          : Icon(Icons.chevron_right, color: AppColors.gray),
                       onTap: place.id == null
                           ? null
                           : () => PlaceDetailsScreen.open(context, place.id!),

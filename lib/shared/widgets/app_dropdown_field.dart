@@ -42,14 +42,14 @@ class AppDropdownField<T> extends StatelessWidget {
             icon: const SizedBox.shrink(),
             style: AppTextStyles.body.copyWith(color: AppColors.dark),
             borderRadius: BorderRadius.circular(5),
-            dropdownColor: AppColors.white,
+            dropdownColor: AppColors.surface,
             hint: hint == null
                 ? null
                 : Text(
                     hint!,
                     style: AppTextStyles.body.copyWith(color: AppColors.gray),
                   ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               contentPadding: EdgeInsets.fromLTRB(0, 10, 18, 10),
               prefixIconConstraints: BoxConstraints(minWidth: 44),
               prefixIcon: Icon(

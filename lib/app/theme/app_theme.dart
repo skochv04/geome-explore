@@ -4,10 +4,17 @@ import 'app_colors.dart';
 import 'app_text_styles.dart';
 
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => of(Brightness.light);
+
+  static ThemeData get dark => of(Brightness.dark);
+
+  static ThemeData of(Brightness brightness) {
+    AppColors.useBrightness(brightness);
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
+      brightness: brightness,
       primary: AppColors.primary,
+      onPrimary: AppColors.white,
       surface: AppColors.background,
       onSurface: AppColors.dark,
     );
@@ -20,6 +27,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: colorScheme,
       textTheme: TextTheme(
@@ -28,7 +36,7 @@ abstract final class AppTheme {
         bodySmall: AppTextStyles.caption,
         labelLarge: AppTextStyles.buttonLarge,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.dark,
         elevation: 0,
@@ -37,9 +45,11 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         filled: true,
-        fillColor: AppColors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 10,
+        ),
         hintStyle: AppTextStyles.body.copyWith(color: AppColors.gray),
         border: border(AppColors.lightGray),
         enabledBorder: border(AppColors.lightGray),

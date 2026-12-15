@@ -4,6 +4,7 @@ import '../../explore/data/city_catalog.dart';
 import '../../explore/data/explore_filter.dart';
 import '../../explore/data/explore_repository.dart';
 import '../../explore/widgets/post_card.dart';
+import '../../explore/widgets/post_carousel.dart';
 import '../data/city.dart';
 import 'section_header.dart';
 
@@ -91,32 +92,11 @@ class _RecentCollectionsCarouselState extends State<RecentCollectionsCarousel> {
             if (posts.isEmpty) {
               return Text(widget.emptyText);
             }
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth + 2 * widget.edgePadding;
-                return SizedBox(
-                  height: height,
-                  child: OverflowBox(
-                    minWidth: width,
-                    maxWidth: width,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: widget.edgePadding,
-                      ),
-                      itemCount: posts.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (context, index) => SizedBox(
-                        width: _cardWidth,
-                        child: PostCard(
-                          post: posts[index],
-                          fallbackImageUrl: widget.city.imageUrl,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+            return PostCarousel(
+              posts: posts,
+              fallbackImageUrl: widget.city.imageUrl,
+              edgePadding: widget.edgePadding,
+              cardWidth: _cardWidth,
             );
           },
         ),

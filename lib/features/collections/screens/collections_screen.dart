@@ -228,7 +228,7 @@ class _CityChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? AppColors.lightBlue : AppColors.white,
+            color: selected ? AppColors.lightBlue : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.lightGray,

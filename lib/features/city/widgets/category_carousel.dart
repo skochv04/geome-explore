@@ -82,7 +82,7 @@ class CategoryCard extends StatelessWidget {
             ],
           ),
           child: Material(
-            color: AppColors.white,
+            color: AppColors.surface,
             borderRadius: radius,
             child: InkWell(
               borderRadius: radius,

@@ -11,6 +11,7 @@ import '../../../shared/widgets/photo_overlay_button.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../explore/data/city_catalog.dart';
 import '../../explore/widgets/category_icon.dart';
+import '../../users/screens/user_profile_screen.dart';
 import '../data/google_maps_route.dart';
 import '../data/post_details.dart';
 import 'post_place_tile.dart';
@@ -67,6 +68,10 @@ class PostDetailsContent extends StatelessWidget {
     final post = details.post;
     final city = details.city;
     final author = details.authorUsername?.trim() ?? '';
+    final authorId = details.authorId;
+    final openAuthor = authorId == null
+        ? null
+        : () => UserProfileScreen.open(context, authorId);
     final description = post.description?.trim() ?? '';
     final places = details.places;
     final meta = [
@@ -91,33 +96,40 @@ class PostDetailsContent extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  UserAvatar(
-                    username: author,
-                    imageUrl: details.authorAvatarUrl,
-                    size: 40,
+                  GestureDetector(
+                    onTap: openAuthor,
+                    child: UserAvatar(
+                      username: author,
+                      imageUrl: details.authorAvatarUrl,
+                      size: 40,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          author.isEmpty ? 'Unknown author' : author,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySemiBold.copyWith(
-                            color: AppColors.dark,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: openAuthor,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            author.isEmpty ? 'Unknown author' : author,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySemiBold.copyWith(
+                              color: AppColors.dark,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          meta,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.gray,
-                            fontWeight: FontWeight.w500,
+                          const SizedBox(height: 2),
+                          Text(
+                            meta,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.gray,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -328,15 +340,11 @@ class _Cover extends StatelessWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({
-    required this.icon,
-    required this.label,
-    this.color = AppColors.gray,
-  });
+  const _Fact({required this.icon, required this.label, this.color});
 
   final IconData icon;
   final String label;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +356,7 @@ class _Fact extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.small.copyWith(
-            color: color,
+            color: color ?? AppColors.gray,
             fontWeight: FontWeight.w600,
           ),
         ),

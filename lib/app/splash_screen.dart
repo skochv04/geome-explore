@@ -23,8 +23,10 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  late final AnimationController _progress =
-      AnimationController(vsync: this, duration: widget.minDuration);
+  late final AnimationController _progress = AnimationController(
+    vsync: this,
+    duration: widget.minDuration,
+  );
   late final AnimationController _drift = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 8),
@@ -77,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final height = constraints.maxHeight;
@@ -100,8 +102,7 @@ class _SplashScreenState extends State<SplashScreen>
                       AnimatedBuilder(
                         animation: _progress,
                         builder: (_, _) => LoadingBar(
-                          progress:
-                              Curves.easeInOut.transform(_progress.value),
+                          progress: Curves.easeInOut.transform(_progress.value),
                         ),
                       )
                     else

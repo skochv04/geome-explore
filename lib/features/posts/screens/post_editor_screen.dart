@@ -247,9 +247,8 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       if (mounted) Navigator.of(context).pop((postId: id, deleted: false));
     } on PhotosNotSavedException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage(e.cause))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errorMessage(e.cause))));
       Navigator.of(context).pop((postId: e.postId, deleted: false));
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
@@ -462,8 +461,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
             notes: _notesFor(step),
             onRemove: () => _removeStep(step),
             uploadingPhotos: _uploading.contains(step),
-            onAddPhotos:
-                _saving || step.photoUrls.length >= _maxStepPhotos
+            onAddPhotos: _saving || step.photoUrls.length >= _maxStepPhotos
                 ? null
                 : () => _addStepPhotos(step),
             onRemovePhoto: (index) =>
@@ -566,7 +564,7 @@ class _CategoryToggle extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.lightBlue : AppColors.white,
+            color: selected ? AppColors.lightBlue : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.lightGray,

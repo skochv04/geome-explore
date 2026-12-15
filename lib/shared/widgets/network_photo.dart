@@ -7,22 +7,23 @@ class NetworkPhoto extends StatelessWidget {
     super.key,
     required this.urls,
     this.fit = BoxFit.cover,
-    this.placeholderColor = AppColors.lightBlue,
+    this.placeholderColor,
   });
 
   final List<String?> urls;
   final BoxFit fit;
-  final Color placeholderColor;
+  final Color? placeholderColor;
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = placeholderColor ?? AppColors.lightBlue;
     final candidates = [
       for (final url in urls)
         if (url != null && url.trim().isNotEmpty) url,
     ];
     if (candidates.isEmpty) {
       return ColoredBox(
-        color: placeholderColor,
+        color: placeholder,
         child: const Center(
           child: Icon(Icons.photo_outlined, color: AppColors.primary, size: 32),
         ),
@@ -32,7 +33,7 @@ class NetworkPhoto extends StatelessWidget {
       candidates.first,
       fit: fit,
       loadingBuilder: (context, child, progress) =>
-          progress == null ? child : ColoredBox(color: placeholderColor),
+          progress == null ? child : ColoredBox(color: placeholder),
       errorBuilder: (context, error, stackTrace) => NetworkPhoto(
         urls: candidates.sublist(1),
         fit: fit,

@@ -3,12 +3,17 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/photo_gallery_screen.dart';
-import '../../explore/widgets/post_grid.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import '../../explore/widgets/post_carousel.dart';
+import '../../posts/screens/post_details_screen.dart';
+import '../../users/screens/user_profile_screen.dart';
 import '../data/place_details.dart';
 import '../data/place_repository.dart';
+import '../data/place_tip.dart';
 
 class PlaceDetailsScreen extends StatefulWidget {
   const PlaceDetailsScreen({super.key, required this.placeId, this.repository});
@@ -59,12 +64,12 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return _withBackButton(
+              return AppBackButton.above(
                 const Center(child: CircularProgressIndicator()),
               );
             }
             if (snapshot.hasError) {
-              return _withBackButton(
+              return AppBackButton.above(
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -85,7 +90,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             }
             final place = snapshot.data;
             if (place == null) {
-              return _withBackButton(
+              return AppBackButton.above(
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
@@ -100,17 +105,6 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
       ),
     );
   }
-
-  Widget _withBackButton(Widget child) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const Padding(
-        padding: EdgeInsets.fromLTRB(25, 8, 25, 0),
-        child: _BackButton(),
-      ),
-      Expanded(child: child),
-    ],
-  );
 
   Widget _heading(String text) => Padding(
     padding: const EdgeInsets.only(top: 28, bottom: 12),
@@ -127,7 +121,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(25, 8, 25, 24),
       children: [
-        const _BackButton(),
+        const AppBackButton(),
         const SizedBox(height: 4),
         Text(
           place.name,
@@ -138,7 +132,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.place_outlined, size: 16, color: AppColors.gray),
+              Icon(Icons.place_outlined, size: 16, color: AppColors.gray),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -174,32 +168,20 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             style: AppTextStyles.body.copyWith(color: AppColors.gray),
           )
         else
-          PostGrid(
+          PostCarousel(
             posts: place.collections,
             fallbackImageUrl: city?.imageUrl,
+            edgePadding: 25,
             onPostClosed: _reload,
           ),
+        if (place.tips.isNotEmpty) ...[
+          _heading('What people say'),
+          for (final tip in place.tips) ...[
+            _PlaceTipCard(tip: tip, onClosed: _reload),
+            const SizedBox(height: 12),
+          ],
+        ],
       ],
-    );
-  }
-}
-
-class _BackButton extends StatelessWidget {
-  const _BackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Transform.translate(
-        offset: const Offset(-12, 0),
-        child: IconButton(
-          tooltip: 'Back',
-          color: AppColors.dark,
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
     );
   }
 }
@@ -241,6 +223,100 @@ class _PlacePhotos extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaceTipCard extends StatelessWidget {
+  const _PlaceTipCard({required this.tip, required this.onClosed});
+
+  final PlaceTip tip;
+  final VoidCallback onClosed;
+
+  Future<void> _openCollection(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PostDetailsScreen(postId: tip.postId),
+      ),
+    );
+    onClosed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final author = tip.authorName?.trim() ?? '';
+    final authorId = tip.authorId;
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.lightGray),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openCollection(context),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: authorId == null
+                        ? null
+                        : () => UserProfileScreen.open(context, authorId),
+                    child: UserAvatar(
+                      username: author,
+                      imageUrl: tip.authorAvatarUrl,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: authorId == null
+                              ? null
+                              : () => UserProfileScreen.open(context, authorId),
+                          child: Text(
+                            author.isEmpty ? 'Unknown author' : author,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySemiBold.copyWith(
+                              color: AppColors.dark,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'in ${tip.postTitle}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: AppColors.gray),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tip.text,
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.dark,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
         ),
       ),

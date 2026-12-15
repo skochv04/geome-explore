@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../app/theme/theme_controller.dart';
 import '../../../shared/data/photo_storage.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dropdown_field.dart';
+import '../../../shared/widgets/app_field_label.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/validators.dart';
@@ -188,6 +191,20 @@ class _ProfileSettingsFormState extends State<ProfileSettingsForm> {
             itemLabel: (c) => '${c.name}, ${c.country}',
             onChanged: _saving ? null : (c) => setState(() => _city = c),
           ),
+          const AppFieldLabel('Theme'),
+          ListenableBuilder(
+            listenable: ThemeController.instance,
+            builder: (context, _) => AppSegmentedControl<ThemeMode>(
+              segments: const [
+                (ThemeMode.system, 'System'),
+                (ThemeMode.light, 'Light'),
+                (ThemeMode.dark, 'Dark'),
+              ],
+              selected: ThemeController.instance.mode,
+              onChanged: ThemeController.instance.setMode,
+            ),
+          ),
+          const SizedBox(height: 18),
           const SizedBox(height: 6),
           AppButton(
             label: 'Save',
@@ -216,10 +233,10 @@ class _MyCollectionsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.lightGray),
+        side: BorderSide(color: AppColors.lightGray),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -241,7 +258,7 @@ class _MyCollectionsTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.gray),
+              Icon(Icons.chevron_right, color: AppColors.gray),
             ],
           ),
         ),

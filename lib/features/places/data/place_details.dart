@@ -1,5 +1,6 @@
 import '../../city/data/city.dart';
 import '../../explore/data/city_catalog.dart';
+import 'place_tip.dart';
 
 class PlaceDetails {
   const PlaceDetails({
@@ -7,6 +8,7 @@ class PlaceDetails {
     required this.name,
     required this.collections,
     required this.photoUrls,
+    this.tips = const [],
     this.address,
     this.latitude,
     this.longitude,
@@ -23,6 +25,7 @@ class PlaceDetails {
   final City? city;
   final List<CityPost> collections;
   final List<String> photoUrls;
+  final List<PlaceTip> tips;
 
   static double? _coordinate(Object? value) => switch (value) {
     num number => number.toDouble(),
@@ -34,6 +37,7 @@ class PlaceDetails {
     Map<String, dynamic> map, {
     required List<CityPost> collections,
     required List<String> photoUrls,
+    List<PlaceTip> tips = const [],
   }) => PlaceDetails(
     id: map['id'] as int,
     name: map['name'] as String,
@@ -46,6 +50,7 @@ class PlaceDetails {
         : City.fromMap(map['city'] as Map<String, dynamic>),
     collections: collections,
     photoUrls: photoUrls,
+    tips: tips,
   );
 
   Uri get mapsUri {
