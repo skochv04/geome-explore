@@ -5,6 +5,7 @@ import '../../explore/data/explore_filter.dart';
 import '../../explore/data/explore_repository.dart';
 import '../../explore/widgets/post_card.dart';
 import '../data/city.dart';
+import 'section_header.dart';
 
 class RecentCollectionsCarousel extends StatefulWidget {
   const RecentCollectionsCarousel({
@@ -65,23 +66,7 @@ class _RecentCollectionsCarouselState extends State<RecentCollectionsCarousel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.title,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ),
-              TextButton(
-                onPressed: widget.onSeeAll,
-                child: const Text('See all'),
-              ),
-            ],
-          ),
-        ),
+        SectionHeader(title: widget.title, onSeeAll: widget.onSeeAll),
         FutureBuilder<List<CityPost>>(
           future: _future,
           builder: (context, snapshot) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app/bootstrap.dart';
 import 'app/splash_screen.dart';
@@ -17,6 +18,14 @@ class GeomeExploreApp extends StatelessWidget {
     return MaterialApp(
       title: 'Geome Explore',
       theme: AppTheme.light,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: child!,
+      ),
       home: const SplashScreen(initialize: initializeServices),
     );
   }

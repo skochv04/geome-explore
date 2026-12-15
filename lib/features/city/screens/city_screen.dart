@@ -66,6 +66,7 @@ class CityScreen extends StatelessWidget {
     }
     final city = selection.selectedCity;
     return SafeArea(
+      top: city == null,
       child: city == null
           ? Padding(
               padding: const EdgeInsets.all(24),
