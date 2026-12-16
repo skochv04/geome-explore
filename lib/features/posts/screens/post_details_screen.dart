@@ -20,9 +20,11 @@ class PostDetailsScreen extends StatefulWidget {
     this.repository,
     this.commentsRepository,
     this.currentUserId,
+    this.focusCommentId,
   });
 
   final int postId;
+  final int? focusCommentId;
   final PostRepository? repository;
   final CommentsRepository? commentsRepository;
   final String? Function()? currentUserId;
@@ -158,6 +160,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 footer: CommentsSection(
                   key: _commentsKey,
                   postId: details.post.id,
+                  focusCommentId: widget.focusCommentId,
                   currentUserId: _readCurrentUserId,
                   repository: widget.commentsRepository,
                   onCountChanged: (count) =>

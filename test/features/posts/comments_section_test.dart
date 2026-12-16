@@ -83,6 +83,7 @@ Future<void> _pump(
   WidgetTester tester,
   _FakeComments repository, {
   String? userId,
+  int? focusCommentId,
 }) async {
   tester.view.physicalSize = const Size(390 * 3, 1200 * 3);
   tester.view.devicePixelRatio = 3;
@@ -96,6 +97,7 @@ Future<void> _pump(
             postId: 7,
             currentUserId: () => userId,
             repository: repository,
+            focusCommentId: focusCommentId,
           ),
         ),
       ),
@@ -231,6 +233,20 @@ void main() {
         tester.getTopLeft(find.text('Great walk!', findRichText: true)).dx,
       ),
     );
+  });
+
+  testWidgets('a focused reply opens its thread', (tester) async {
+    await _pump(
+      tester,
+      _FakeComments([
+        _comment(1, 'diana', 'd', 'Great walk!'),
+        _comment(2, 'olek', 'o', 'Agreed', parentId: 1),
+      ]),
+      focusCommentId: 2,
+    );
+
+    expect(find.text('Agreed', findRichText: true), findsOneWidget);
+    expect(find.text('Hide replies'), findsOneWidget);
   });
 
   testWidgets('replying shows the target and mentions reply authors', (

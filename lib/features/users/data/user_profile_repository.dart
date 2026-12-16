@@ -1,14 +1,15 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../explore/data/city_catalog.dart';
-import '../../posts/data/post_editor_repository.dart';
 import '../../profile/data/profile.dart';
+import 'user_comment.dart';
 
 class UserProfileRepository {
   UserProfileRepository({this.client});
 
   static final UserProfileRepository instance = UserProfileRepository();
   static const _limit = 200;
+  static const _commentsLimit = 100;
   final SupabaseClient? client;
 
   SupabaseClient get _db => client ?? Supabase.instance.client;
@@ -39,6 +40,17 @@ class UserProfileRepository {
     return rows.map(CityPost.fromMap).toList();
   }
 
-  Future<List<PostCategory>> getCategories() =>
-      PostEditorRepository.instance.getCategories();
+  Future<List<UserComment>> getComments(String userId) async {
+    final rows = await _db
+        .from('post_comments')
+        .select(
+          'id, post_id, parent_id, content, created_at, like_count, '
+          'post:posts(title, cover_url, city:cities(image_url))',
+        )
+        .eq('author_id', userId)
+        .order('created_at', ascending: false)
+        .order('id', ascending: false)
+        .range(0, _commentsLimit - 1);
+    return rows.map(UserComment.fromMap).toList();
+  }
 }

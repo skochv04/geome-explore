@@ -5,19 +5,22 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_dropdown_field.dart';
-import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../explore/data/city_catalog.dart';
-import '../../explore/data/explore_filter.dart';
 import '../../explore/widgets/post_grid.dart';
+import '../../posts/screens/post_details_screen.dart';
 import '../../profile/data/profile.dart';
+import '../data/user_comment.dart';
 import '../data/user_profile_repository.dart';
+
+enum _Tab { collections, comments }
 
 typedef _UserData = ({
   Profile? profile,
   List<CityPost> collections,
-  List<PostCategory> categories,
+  List<UserComment> comments,
 });
 
 class UserProfileScreen extends StatefulWidget {
@@ -39,8 +42,7 @@ class UserProfileScreen extends StatefulWidget {
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
   late Future<_UserData> _future = _load();
-  final _search = TextEditingController();
-  ExploreFilter _filter = const ExploreFilter();
+  _Tab _tab = _Tab.collections;
   int? _cityId;
 
   UserProfileRepository get _repository =>
@@ -50,65 +52,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final results = await Future.wait<Object?>([
       _repository.getProfile(widget.userId),
       _repository.getCollections(widget.userId),
-      _repository.getCategories(),
+      _repository.getComments(widget.userId),
     ]);
     return (
       profile: results[0] as Profile?,
       collections: results[1] as List<CityPost>,
-      categories: results[2] as List<PostCategory>,
+      comments: results[2] as List<UserComment>,
     );
   }
 
   void _reload() => setState(() => _future = _load());
 
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  void _update(ExploreFilter filter) => setState(() => _filter = filter);
-
-  ExploreFilter _copy({
-    String? query,
-    int? Function()? maxDuration,
-    int? Function()? categoryId,
-    PostSort? sort,
-  }) => ExploreFilter(
-    query: query ?? _filter.query,
-    maxDuration: maxDuration == null ? _filter.maxDuration : maxDuration(),
-    categoryId: categoryId == null ? _filter.categoryId : categoryId(),
-    sort: sort ?? _filter.sort,
+  Future<void> _openComment(UserComment comment) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          PostDetailsScreen(postId: comment.postId, focusCommentId: comment.id),
+    ),
   );
-
-  List<CityPost> _visible(List<CityPost> posts) {
-    final query = _filter.query.trim().toLowerCase();
-    final result = [
-      for (final post in posts)
-        if ((_cityId == null || post.cityId == _cityId) &&
-            (_filter.maxDuration == null ||
-                post.durationMinutes <= _filter.maxDuration!) &&
-            (_filter.categoryId == null ||
-                post.categoryIds.contains(_filter.categoryId)) &&
-            (query.isEmpty ||
-                '${post.title} ${post.description ?? ''} ${post.cityName ?? ''}'
-                    .toLowerCase()
-                    .contains(query)))
-          post,
-    ];
-    switch (_filter.sort) {
-      case PostSort.newest:
-        result.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      case PostSort.mostSaved:
-        result.sort(
-          (a, b) =>
-              (b.visibleSaveCount ?? 0).compareTo(a.visibleSaveCount ?? 0),
-        );
-      case PostSort.shortest:
-        result.sort((a, b) => a.durationMinutes.compareTo(b.durationMinutes));
-    }
-    return result;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +109,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const Center(child: Text('Profile not found.')),
               );
             }
-            return _content(profile, data.collections, data.categories);
+            return _content(profile, data.collections, data.comments);
           },
         ),
       ),
@@ -159,7 +119,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _content(
     Profile profile,
     List<CityPost> collections,
-    List<PostCategory> categories,
+    List<UserComment> comments,
   ) {
     final totalSaves = collections.fold<int>(
       0,
@@ -170,10 +130,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         if (post.cityId != null && post.cityName != null)
           post.cityId!: post.cityName!,
     };
-    final categoryNames = {
-      for (final category in categories) category.id: category.name,
-    };
-    final visible = _visible(collections);
+    final cityId = cities.containsKey(_cityId) ? _cityId : null;
+    final visible = [
+      for (final post in collections)
+        if (cityId == null || post.cityId == cityId) post,
+    ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(25, 8, 25, 24),
@@ -222,99 +183,193 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ],
         ),
         const SizedBox(height: 24),
-        Text('Collections', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        if (collections.isEmpty)
-          Text(
-            "${profile.username} hasn't created any collections yet.",
-            style: AppTextStyles.body.copyWith(color: AppColors.gray),
-          )
-        else ...[
-          AppTextField(
-            controller: _search,
-            hint: 'Search collections',
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) => _update(_copy(query: value.trim())),
-            suffixIcon: IconButton(
-              tooltip: 'Search',
-              iconSize: 20,
-              color: AppColors.primary,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.search),
-              onPressed: () => _update(_copy(query: _search.text.trim())),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: AppDropdownField<int>(
-                  label: 'Duration',
-                  value: _filter.maxDuration ?? 0,
-                  items: ExploreFilter.durationOptions.keys.toList(),
-                  itemLabel: (minutes) =>
-                      ExploreFilter.durationOptions[minutes]!,
-                  onChanged: (value) => _update(
-                    _copy(maxDuration: () => value == 0 ? null : value),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppDropdownField<PostSort>(
-                  label: 'Sort by',
-                  value: _filter.sort,
-                  items: PostSort.values,
-                  itemLabel: (sort) => switch (sort) {
-                    PostSort.newest => 'Newest',
-                    PostSort.mostSaved => 'Most saved',
-                    PostSort.shortest => 'Shortest',
-                  },
-                  onChanged: (value) {
-                    if (value != null) _update(_copy(sort: value));
-                  },
-                ),
-              ),
-            ],
-          ),
-          AppDropdownField<int>(
-            label: 'Category',
-            value: _filter.categoryId ?? 0,
-            items: [0, ...categoryNames.keys],
-            itemLabel: (id) =>
-                id == 0 ? 'All categories' : categoryNames[id] ?? 'Category',
-            onChanged: (value) =>
-                _update(_copy(categoryId: () => value == 0 ? null : value)),
-          ),
-          if (cities.length > 1) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ChoiceChip(
-                  label: const Text('All cities'),
-                  selected: _cityId == null,
-                  onSelected: (_) => setState(() => _cityId = null),
-                ),
-                for (final MapEntry(key: id, value: name) in cities.entries)
-                  ChoiceChip(
-                    label: Text(name),
-                    selected: _cityId == id,
-                    onSelected: (_) => setState(() => _cityId = id),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
+        AppSegmentedControl<_Tab>(
+          segments: const [
+            (_Tab.collections, 'Collections'),
+            (_Tab.comments, 'Comments'),
           ],
-          if (visible.isEmpty)
-            Text(
-              'No collections match these filters.',
-              style: AppTextStyles.body.copyWith(color: AppColors.gray),
-            )
-          else
+          selected: _tab,
+          onChanged: (tab) => setState(() => _tab = tab),
+        ),
+        const SizedBox(height: 16),
+        if (_tab == _Tab.collections) ...[
+          if (collections.isEmpty)
+            _Empty("${profile.username} hasn't created any collections yet.")
+          else ...[
+            if (cities.length > 1) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('All cities'),
+                    selected: cityId == null,
+                    onSelected: (_) => setState(() => _cityId = null),
+                  ),
+                  for (final MapEntry(key: id, value: name) in cities.entries)
+                    ChoiceChip(
+                      label: Text(name),
+                      selected: cityId == id,
+                      onSelected: (_) => setState(() => _cityId = id),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             PostGrid(posts: visible, onPostClosed: _reload),
-        ],
+          ],
+        ] else if (comments.isEmpty)
+          _Empty("${profile.username} hasn't commented on anything yet.")
+        else
+          for (final (index, comment) in comments.indexed) ...[
+            if (index > 0) Divider(height: 1, color: AppColors.lightGray),
+            _CommentTile(
+              comment: comment,
+              profile: profile,
+              onTap: () => _openComment(comment),
+            ),
+          ],
       ],
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        text,
+        style: AppTextStyles.body.copyWith(color: AppColors.gray),
+      ),
+    );
+  }
+}
+
+class _CommentTile extends StatelessWidget {
+  const _CommentTile({
+    required this.comment,
+    required this.profile,
+    required this.onTap,
+  });
+
+  static const double _cover = 56;
+
+  final UserComment comment;
+  final Profile profile;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = comment.postTitle?.trim() ?? '';
+    final caption = AppTextStyles.caption.copyWith(color: AppColors.gray);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox.square(
+              dimension: _cover + 4,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox.square(
+                      dimension: _cover,
+                      child: NetworkPhoto(
+                        urls: [comment.coverUrl, comment.cityImageUrl],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: UserAvatar(
+                      username: profile.username,
+                      imageUrl: profile.avatarUrl,
+                      size: 24,
+                      borderColor: AppColors.background,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: profile.username,
+                          style: AppTextStyles.bodySemiBold.copyWith(
+                            color: AppColors.dark,
+                          ),
+                        ),
+                        TextSpan(
+                          text: '  ${formatRelativeDate(comment.createdAt)}',
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: caption,
+                  ),
+                  const SizedBox(height: 2),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: comment.isReply ? 'Reply on ' : 'On '),
+                        TextSpan(
+                          text: title.isEmpty ? 'a collection' : title,
+                          style: caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: caption,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    comment.content,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.body.copyWith(color: AppColors.dark),
+                  ),
+                  if (comment.likeCount > 0) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.favorite,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(formatCount(comment.likeCount), style: caption),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

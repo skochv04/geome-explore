@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -19,9 +21,11 @@ class CommentsSection extends StatefulWidget {
     required this.currentUserId,
     this.repository,
     this.onCountChanged,
+    this.focusCommentId,
   });
 
   final int postId;
+  final int? focusCommentId;
   final String? Function() currentUserId;
   final CommentsRepository? repository;
   final ValueChanged<int>? onCountChanged;
@@ -42,14 +46,47 @@ class _CommentsSectionState extends State<CommentsSection> {
   PostComment? _replyTo;
   final _expanded = <int>{};
   final _liking = <int>{};
+  final _focusKey = GlobalKey();
+  bool _focusHandled = false;
+  bool _highlighted = false;
+  Timer? _highlightTimer;
 
   CommentsRepository get _repository =>
       widget.repository ?? CommentsRepository.instance;
 
   Future<List<PostComment>> _load() async {
     final comments = await _repository.getComments(widget.postId);
-    if (mounted) _setComments(comments);
+    if (mounted) {
+      _setComments(comments);
+      _focusComment(comments);
+    }
     return comments;
+  }
+
+  void _focusComment(List<PostComment> comments) {
+    final id = widget.focusCommentId;
+    if (_focusHandled || id == null) return;
+    _focusHandled = true;
+    final index = comments.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final parentId = comments[index].parentId;
+    setState(() {
+      if (parentId != null) _expanded.add(parentId);
+      _highlighted = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _focusKey.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.3,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeInOut,
+      );
+    });
+    _highlightTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _highlighted = false);
+    });
   }
 
   void _setComments(List<PostComment> comments) {
@@ -67,6 +104,7 @@ class _CommentsSectionState extends State<CommentsSection> {
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _input.dispose();
     _inputFocus.dispose();
     _editInput.dispose();
@@ -236,7 +274,23 @@ class _CommentsSectionState extends State<CommentsSection> {
     });
   }
 
-  Widget _tile(PostComment comment, String? userId) => _CommentTile(
+  Widget _tile(PostComment comment, String? userId) {
+    final tile = _commentTile(comment, userId);
+    if (comment.id != widget.focusCommentId) return tile;
+    return AnimatedContainer(
+      key: _focusKey,
+      duration: const Duration(milliseconds: 600),
+      decoration: BoxDecoration(
+        color: _highlighted
+            ? AppColors.lightBlue
+            : AppColors.lightBlue.withValues(alpha: 0),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: tile,
+    );
+  }
+
+  Widget _commentTile(PostComment comment, String? userId) => _CommentTile(
     comment: comment,
     isOwn: comment.authorId == userId,
     editing: comment.id == _editingId,
